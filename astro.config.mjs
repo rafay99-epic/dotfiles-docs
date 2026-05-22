@@ -29,16 +29,18 @@ export default defineConfig({
     icon({
       include: { lucide: ['*'] },
     }),
-    // Emits /sitemap-index.xml + /sitemap-0.xml at build. The `site:` value at
-    // the top of this config feeds the absolute URLs.
     sitemap({
-      // Search-engine crawl filters — keep machine-only routes out of the index.
       filter: (page) => !page.includes('/search-index.json') && !page.includes('/og/'),
     }),
   ],
 
-  // Astro 6: clean URLs (no .html suffix) — must match vercel.json.
-  trailingSlash: 'never',
+  // Astro 6: clean URLs (no .html suffix). We accept `/foo` AND `/foo/` at
+  // request time because Vercel auto-redirects `/foo/` → `/foo` in production
+  // (vercel.json has `trailingSlash: false`) — but `astro preview` doesn't
+  // redirect, it just 404s under `trailingSlash: 'never'`. Using `'ignore'`
+  // here makes local preview match Vercel's lenient behaviour; the build
+  // still emits `<slug>/index.html` files because `format: 'directory'`.
+  trailingSlash: 'ignore',
   build: {
     format: 'directory',
   },

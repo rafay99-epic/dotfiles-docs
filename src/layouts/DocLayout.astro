@@ -25,15 +25,17 @@ interface Props {
   editUrl?: string | undefined;
   /** ISO timestamp of the last commit that touched this page. */
   lastUpdated?: string | undefined;
+  /** Absolute URL of the per-page OG image (rendered by /og/[...slug].png.ts). */
+  ogImage?: string | undefined;
 }
 
-const { title, description, headings = [], editUrl, lastUpdated } = Astro.props;
+const { title, description, headings = [], editUrl, lastUpdated, ogImage } = Astro.props;
 const currentPath = (Astro.props.currentPath ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const { prev, next } = adjacent(currentPath);
 const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} ogImage={ogImage}>
   <MobileHeader />
   <MobileNav />
 

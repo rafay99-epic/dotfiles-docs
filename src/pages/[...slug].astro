@@ -46,6 +46,10 @@ const headings = extractHeadings(entry.body ?? '');
 const sourcePath = entry.filePath ?? `src/content/docs/${entry.id}.mdx`;
 const editUrl = `https://github.com/rafay99-epic/dotfiles-docs/edit/main/${sourcePath}`;
 const lastUpdated = getLastUpdated(sourcePath);
+// /og/<slug>.png is generated at build by src/pages/og/[...slug].png.ts.
+// Absolute URL is needed for OG/Twitter card crawlers.
+const cleanSlug = entry.id.replace(/\.mdx$/, '').replace(/\/index$/, '');
+const ogImage = new URL(`/og/${cleanSlug}.png`, Astro.site).toString();
 ---
 
 <DocLayout
@@ -54,6 +58,7 @@ const lastUpdated = getLastUpdated(sourcePath);
   headings={headings}
   editUrl={editUrl}
   lastUpdated={lastUpdated}
+  ogImage={ogImage}
 >
   <h1>{entry.data.title}</h1>
   {

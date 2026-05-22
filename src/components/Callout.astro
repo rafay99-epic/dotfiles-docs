@@ -1,0 +1,45 @@
+---
+// Callout.astro — info / warn / danger / success boxes for MDX.
+//
+// Usage from MDX:
+//   <Callout type="warn" title="Heads up">
+//     The wizard only prompts on the first install. Use `--reconfigure` to re-ask.
+//   </Callout>
+//
+// `type` defaults to "info". `title` is optional — body renders below it.
+
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  type?: 'info' | 'warn' | 'danger' | 'success';
+  title?: string;
+}
+
+const { type = 'info', title } = Astro.props;
+
+const iconFor: Record<string, string> = {
+  info: 'lucide:info',
+  warn: 'lucide:triangle-alert',
+  danger: 'lucide:octagon-alert',
+  success: 'lucide:circle-check',
+};
+
+const colorFor: Record<string, string> = {
+  info: 'text-tn-blue',
+  warn: 'text-tn-yellow',
+  danger: 'text-tn-red',
+  success: 'text-tn-green',
+};
+---
+
+<aside class={`callout callout-${type}`} role="note">
+  <Icon
+    name={iconFor[type]}
+    class={`w-5 h-5 shrink-0 mt-0.5 ${colorFor[type]}`}
+    aria-hidden="true"
+  />
+  <div class="text-sm text-tn-sub leading-relaxed">
+    {title && <div class="callout-title">{title}</div>}
+    <slot />
+  </div>
+</aside>

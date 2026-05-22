@@ -1,0 +1,66 @@
+---
+title: Installation — how to actually run it
+description: The single curl one-liner, the manual git-clone path, dry-run preview, --only and --skip flag selection, and what to expect in the first few seconds.
+section: installation
+order: 1
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+This page is about **running the installer**. For the inventory of what gets installed, see [Installing](/installing).
+For the questions you'll be asked the first time, see [Asking important questions](/questions).
+
+## The one command
+
+<CodeBlock title="One-liner — paste into Terminal" copy="curl -fsSL https://dotfiles.rafay99.com/install.sh | bash">
+curl -fsSL https://dotfiles.rafay99.com/install.sh | bash
+</CodeBlock>
+
+That's it. The URL serves a small bootstrap script that clones the repo to `~/dotfiles` then hands off to the real installer at `~/dotfiles/install.sh`.
+
+## What happens, in order
+
+When you run the one-liner (or `./install.sh` from a manual clone), the installer goes through these phases in order:
+
+1. **Prereqs check** — confirms macOS, prompts to install Xcode Command Line Tools if missing.
+2. **First-run config wizard** — asks ~7 questions (code directory, git identity, NAS yes/no, Time Machine, auto-sort Downloads, archive-project) and writes your answers to `~/.config/dotfiles/local.env`. **Re-runs of `install.sh` skip this step** — see [Asking important questions](/questions).
+3. **Interactive module picker** — choose which install modules to run (Homebrew, window manager, symlinks, LaunchAgents, macOS tweaks, …). Default selection is "symlinks only" on first run.
+4. **Each selected module runs** — modules whose feature you said "no" to in the wizard skip themselves silently.
+5. **Summary** — what was installed, what was already up to date, what (if anything) errored.
+
+## Flags worth knowing
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>--dry-run</code></td><td>Preview every action without making any changes. Symlinks aren't created, Homebrew isn't invoked, no `defaults write` runs.</td></tr>
+      <tr><td><code>--yes</code> / <code>-y</code></td><td>Run all modules, auto-confirm every sub-prompt. Skips the picker.</td></tr>
+      <tr><td><code>--only=symlinks,macos</code></td><td>Run only these modules (skips the picker). Mutually exclusive with `--skip`.</td></tr>
+      <tr><td><code>--skip=wm,homebrew</code></td><td>Run everything *except* these.</td></tr>
+      <tr><td><code>--reconfigure</code></td><td>Re-run the wizard, re-asking every question. Use this to change your NAS, fix a typo, flip a feature on/off.</td></tr>
+      <tr><td><code>--modules</code></td><td>Print the module list and exit.</td></tr>
+      <tr><td><code>--man</code></td><td>Open the full manpage.</td></tr>
+      <tr><td><code>--help</code></td><td>Short usage summary.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<Callout type="warn" title="After the first install, the wizard does not re-prompt">
+  Once `~/.config/dotfiles/local.env` exists, running `./install.sh` again loads it silently and goes straight to the module picker. To re-ask every question, pass `--reconfigure`. The runtime prints a yellow banner so you'll always know which mode you're in. See [Reconfigure later](/questions/reconfigure) for the full story.
+</Callout>
+
+## How the installation script links into the rest
+
+- It **calls into the wizard** — `install.d/05-configure.sh` — which is documented under [Asking important questions](/questions).
+- The wizard's answers land in [Your local.env](/configuration), which every other script (sort-downloads, archive-project, the install modules themselves) reads at runtime.
+- The picker source-of-truth is `install.d/01-menu.sh` — a pure-bash arrow-key picker, no `whiptail` / `dialog` dependency.
+- Each module is `install.d/NN-name.sh` exposing one function `module_<name>()`. The orchestrator (`install.sh` at the repo root) sources them in dependency order.
+
+## Where to go next
+
+- **[Quick install](/installation/quick)** — just the command, nothing else.
+- **[Manual install](/installation/manual)** — `git clone` + `./install.sh` if you'd rather see the repo before running anything.
+- **[Multi-machine portability](/installation/portability)** — no `/Users/<name>/` baked anywhere, works on any Mac with any username.
+- **[Asking important questions](/questions)** — what the wizard will ask you the first time.

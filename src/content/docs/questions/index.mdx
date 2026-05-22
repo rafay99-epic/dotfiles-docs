@@ -1,0 +1,78 @@
+---
+title: Asking important questions — the first-run wizard
+description: The questions the installer asks the first time you run it, what each one controls, how "no" answers cascade through the rest of the install, and how to re-ask them later.
+section: questions
+order: 1
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+The very first time `install.sh` runs on a machine, before any module fires, it asks **seven questions** and writes your answers to `~/.config/dotfiles/local.env`. That file is mode `0600` (owner-only readable), lives outside the repo, and is gitignored — your values stay on your machine.
+
+Every other script (and every install module) reads that file at runtime. So you enter your details **once** and they flow through the entire system.
+
+<Callout type="warn" title="The wizard only runs on the first install">
+  Once `local.env` exists, re-running `./install.sh` loads it silently and goes straight to the module picker. You'll see a yellow banner: <code>⚙ Existing config loaded — wizard skipped.</code> To force the wizard to re-ask every question, run <code>./install.sh --reconfigure</code>. See [Reconfigure later](/questions/reconfigure) for the full story.
+</Callout>
+
+## How the questions flow
+
+The wizard is **cascading** — saying *no* to a question can skip several follow-ups. The full decision tree:
+
+```
+1. Where do you keep your code projects?          → CODE_DIR
+2. Your name (for git commits)                    → GIT_USER_NAME
+3. Your email                                     → GIT_USER_EMAIL
+4. Do you have a NAS?  ─┬─ YES → ask NAS IP, user, share, mount point
+                        └─ NO  → skip everything below (no Time Machine,
+                                 no sort-downloads, no archive-project)
+5. Set up Time Machine to NAS?     (only if 4 = YES)
+   └─ if YES: ask share name, monthly schedule yes/no
+6. Watch ~/Downloads + auto-sort?  (only if 4 = YES)
+   └─ if YES: continuously in background (LaunchAgent) yes/no
+7. Install archive-project?        (only if 4 = YES)
+   └─ if YES: default threshold (months)
+```
+
+So someone who answers **no** to the NAS question only sees 4 prompts total — the wizard knows the remaining questions don't apply.
+
+## How the answers connect to the rest of the install
+
+Each answer becomes a variable in `~/.config/dotfiles/local.env`. The install modules check those variables and either install something or skip silently:
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Wizard answer</th><th>What runs / what doesn't</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>HAS_NAS=true</code></td>
+        <td>Renders the <code>.inetloc</code> Login Item with your NAS values · symlinks the <code>media</code> shell alias · enables the NAS pre-flight checks in <code>sort-downloads</code> / <code>archive-project</code>.</td>
+      </tr>
+      <tr>
+        <td><code>HAS_TIMEMACHINE_NAS=true</code></td>
+        <td>Installs <code>tm-monthly</code> LaunchDaemon (with <code>sudo tmutil disable</code>) · symlinks <code>tm-status</code> + <code>tm-backup</code> helpers.</td>
+      </tr>
+      <tr>
+        <td><code>ENABLE_SORT_DOWNLOADS=true</code></td>
+        <td>Symlinks <code>bin/sort-downloads</code>. If <code>SORT_DOWNLOADS_BACKGROUND=true</code>, also installs the LaunchAgent that fires it on every <code>~/Downloads</code> file change.</td>
+      </tr>
+      <tr>
+        <td><code>ENABLE_ARCHIVE_PROJECT=true</code></td>
+        <td>Symlinks <code>bin/archive-project</code> + the man page.</td>
+      </tr>
+      <tr>
+        <td>Anything left as default / "no"</td>
+        <td>The corresponding install module checks the flag and skips itself silently — no LaunchAgents installed, no Login Items registered, no PATH clutter.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+The detailed mechanic — which install.d/ module reads which variable — is documented under [Configuration](/configuration).
+
+## Where to go next
+
+- **[Every question, in full](/questions/all)** — the verbatim prompts, defaults, and what each one writes to `local.env`.
+- **[Reconfigure later](/questions/reconfigure)** — how to change your answers after the first install.
+- **[Configuration](/configuration)** — the per-feature settings the wizard writes, plus how to edit them by hand.

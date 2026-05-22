@@ -1,0 +1,42 @@
+---
+// =============================================================================
+// [...slug].astro — catch-all route for every MDX page in src/content/docs/
+// =============================================================================
+//
+// Generates one page per MDX entry. The slug is the file's path under
+// src/content/docs/ minus the .mdx extension. So:
+//
+//   src/content/docs/installing/index.mdx        → /installing
+//   src/content/docs/installation/quick.mdx      → /installation/quick
+//   src/content/docs/configuration/nas.mdx       → /configuration/nas
+//
+// `index.mdx` files become the section's landing page (slug strips "/index").
+
+import { getCollection, render } from 'astro:content';
+import DocLayout from '../layouts/DocLayout.astro';
+
+export async function getStaticPaths() {
+  const all = await getCollection('docs');
+  return all.map((entry) => {
+    // Normalize: "section/index" → "section"
+    const slug = entry.id.replace(/\.mdx$/, '').replace(/\/index$/, '');
+    return {
+      params: { slug },
+      props: { entry },
+    };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<DocLayout title={entry.data.title} description={entry.data.description}>
+  <h1>{entry.data.title}</h1>
+  {
+    entry.data.description && (
+      <p class="text-tn-sub text-base mt-1 mb-6 leading-relaxed">{entry.data.description}</p>
+    )
+  }
+  <Content />
+</DocLayout>

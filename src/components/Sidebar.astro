@@ -1,0 +1,73 @@
+---
+// =============================================================================
+// Sidebar.astro — desktop left rail. Renders nav from src/lib/nav.ts.
+// =============================================================================
+
+import { Icon } from 'astro-icon/components';
+import { navTop, navGroups } from '../lib/nav';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<aside id="desktop-sidebar" class="hidden lg:flex flex-col shrink-0 h-screen sticky top-0">
+  <div class="sb-header">
+    <div class="sb-brand">
+      <Icon name="lucide:zap" class="w-4 h-4 text-tn-blue shrink-0" />
+      <div>
+        <div class="sb-brand-name">Prometheus</div>
+        <div class="sb-brand-sub">Tokyo Night · macOS</div>
+      </div>
+    </div>
+    <button class="sb-toggle-btn" aria-label="Toggle sidebar" title="Toggle sidebar">
+      <Icon name="lucide:chevron-left" class="w-4 h-4" />
+    </button>
+  </div>
+
+  <nav class="sb-nav flex-1" aria-label="Documentation navigation">
+    {/* Top-level items (Overview) — no group header */}
+    {
+      navTop.map((item) => {
+        const active = item.path === currentPath;
+        return (
+          <a href={item.path} class={`sb-link ${active ? 'active' : ''}`}>
+            <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
+            <span>{item.label}</span>
+          </a>
+        );
+      })
+    }
+
+    {
+      navGroups.map((group) => (
+        <>
+          <div class="sb-group-label">{group.label}</div>
+          {group.items.map((item) => {
+            const active = item.path === currentPath;
+            return (
+              <a href={item.path} class={`sb-link ${active ? 'active' : ''}`}>
+                <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
+        </>
+      ))
+    }
+  </nav>
+
+  <div class="sb-footer">
+    <button data-theme-toggle class="sb-footer-btn" aria-label="Toggle theme" title="Toggle theme">
+      <Icon name="lucide:moon" class="w-4 h-4 shrink-0" />
+      <span>Toggle theme</span>
+    </button>
+    <a
+      href="https://github.com/rafay99-epic/dotfiles"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="sb-footer-btn"
+    >
+      <Icon name="lucide:github" class="w-4 h-4 shrink-0" />
+      <span>View on GitHub</span>
+    </a>
+  </div>
+</aside>

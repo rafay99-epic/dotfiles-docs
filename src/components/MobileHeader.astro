@@ -1,0 +1,31 @@
+---
+// MobileHeader.astro — sticky top bar visible only on screens narrower than lg.
+// Includes a hamburger that opens the mobile nav drawer.
+
+import { Icon } from 'astro-icon/components';
+---
+
+<header
+  class="lg:hidden sticky top-0 z-50 bg-tn-bg/95 backdrop-blur-md border-b border-tn-border px-5 py-3.5 flex items-center justify-between"
+>
+  <a href="/" class="flex items-center gap-2 no-underline">
+    <Icon name="lucide:zap" class="w-4 h-4 text-tn-blue" />
+    <span class="font-bold text-tn-blue text-base tracking-tight">Prometheus</span>
+  </a>
+  <div class="flex items-center gap-1">
+    <button
+      data-theme-toggle
+      aria-label="Toggle theme"
+      class="text-tn-sub hover:text-tn-fg transition-colors p-2 rounded-lg hover:bg-tn-bg2"
+    >
+      <Icon name="lucide:moon" class="w-4 h-4" />
+    </button>
+    <button
+      id="menu-toggle"
+      aria-label="Open navigation"
+      class="text-tn-sub hover:text-tn-fg transition-colors p-2 -mr-2 rounded-lg hover:bg-tn-bg2"
+    >
+      <Icon name="lucide:menu" class="w-5 h-5" />
+    </button>
+  </div>
+</header>

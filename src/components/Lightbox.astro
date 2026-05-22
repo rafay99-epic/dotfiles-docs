@@ -61,7 +61,11 @@ const dataId = `lb-${id}`;
     <img class="lb-img" alt="" />
     <div class="lb-bar">
       <div class="lb-caption"></div>
-      <a class="lb-download" href="#" download aria-label="Download image">
+      {
+        /* Seeded with the first image's src so the element has a valid href
+          at hydration; JS swaps src + download attribute as the user nav-igates. */
+      }
+      <a class="lb-download" href={images[0]?.src ?? '#'} download aria-label="Download image">
         <Icon name="lucide:download" class="w-4 h-4" />
         <span>Download</span>
       </a>

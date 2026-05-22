@@ -68,7 +68,7 @@ import { Icon } from 'astro-icon/components';
       try {
         // Dynamic import of the file emitted by `pagefind --site dist`. In dev,
         // this file doesn't exist; the catch block keeps the UI usable.
-        // @ts-ignore — runtime URL, no static type available.
+        // @ts-expect-error — runtime URL, no static type available.
         pagefind = await import(/* @vite-ignore */ '/pagefind/pagefind.js');
         if (pagefind && typeof pagefind.init === 'function') await pagefind.init();
       } catch (e) {
@@ -218,7 +218,8 @@ import { Icon } from 'astro-icon/components';
       const modKey = isMac ? e.metaKey : e.ctrlKey;
       if (modKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        isOpen() ? close() : open();
+        if (isOpen()) close();
+        else open();
         return;
       }
       if (e.key === '/' && !isOpen() && !isTypingTarget(e.target)) {

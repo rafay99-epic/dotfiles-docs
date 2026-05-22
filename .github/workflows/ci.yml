@@ -40,6 +40,9 @@ jobs:
       - name: TypeScript (tsc --noEmit)
         run: bun run typecheck
 
+      - name: ESLint
+        run: bun run lint
+
       - name: Prettier (format:check)
         run: bun run format:check
 

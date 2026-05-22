@@ -35,7 +35,9 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 <script is:inline>
   // Scroll-spy — highlight whichever heading is currently top-most in view.
-  (function initToc() {
+  // Re-runs on every astro:page-load so view-transition swaps re-bind to the
+  // new page's headings.
+  function initToc() {
     const links = document.querySelectorAll('.toc a[data-toc-slug]');
     if (!links.length) return;
 
@@ -91,5 +93,7 @@ const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
         }
       });
     });
-  })();
+  }
+  initToc();
+  document.addEventListener('astro:page-load', initToc);
 </script>

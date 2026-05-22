@@ -13,6 +13,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   id="desktop-sidebar"
   class="hidden lg:flex flex-col shrink-0 h-screen sticky top-0"
   aria-label="Primary navigation"
+  transition:persist="sidebar"
 >
   <div class="sb-header">
     <div class="sb-brand">

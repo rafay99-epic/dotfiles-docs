@@ -16,6 +16,7 @@ import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import DocLayout from '../layouts/DocLayout.astro';
 import { extractHeadings } from '../lib/headings';
+import { getLastUpdated } from '../lib/lastUpdated';
 
 export const getStaticPaths = (async () => {
   const all = await getCollection('docs');
@@ -38,9 +39,22 @@ const { Content } = await render(entry);
 // Build the TOC from the raw MDX body so both `## Heading` and
 // `<h2 id="anchor">…</h2>` forms show up consistently.
 const headings = extractHeadings(entry.body ?? '');
+// `entry.filePath` is the authoritative on-disk path (relative to cwd); it
+// resolves `<section>/index.mdx` and bare `<page>.mdx` consistently without
+// us having to reconstruct it from `entry.id` (which strips the extension
+// AND the trailing `/index`).
+const sourcePath = entry.filePath ?? `src/content/docs/${entry.id}.mdx`;
+const editUrl = `https://github.com/rafay99-epic/dotfiles-docs/edit/main/${sourcePath}`;
+const lastUpdated = getLastUpdated(sourcePath);
 ---
 
-<DocLayout title={entry.data.title} description={entry.data.description} headings={headings}>
+<DocLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  headings={headings}
+  editUrl={editUrl}
+  lastUpdated={lastUpdated}
+>
   <h1>{entry.data.title}</h1>
   {
     entry.data.description && (

@@ -721,6 +721,34 @@ tbody tr:last-child td {
   }
 }
 
+/* ── Page meta (Edit on GitHub + last-updated) ───────────────────────────── */
+.page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-tn-border);
+  color: var(--color-tn-sub);
+  font-size: 12.5px;
+}
+.page-meta-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--color-tn-sub);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.page-meta-edit:hover {
+  color: var(--color-tn-blue);
+}
+.page-meta-updated {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ── "On this page" TOC (right rail on xl+, collapsible inline on smaller) ─ */
 .toc {
   display: none;

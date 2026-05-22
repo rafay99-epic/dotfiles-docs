@@ -11,6 +11,7 @@ import Footer from '../components/Footer.astro';
 import Toc from '../components/Toc.astro';
 import { adjacent } from '../lib/nav';
 import type { DocHeading } from '../lib/headings';
+import { relativeDate } from '../lib/lastUpdated';
 import { Icon } from 'astro-icon/components';
 
 interface Props {
@@ -20,11 +21,16 @@ interface Props {
   currentPath?: string | undefined;
   /** Extracted page headings for the right-rail "On this page" TOC. */
   headings?: DocHeading[] | undefined;
+  /** GitHub edit-this-page URL (deep links to the file in /edit/ mode). */
+  editUrl?: string | undefined;
+  /** ISO timestamp of the last commit that touched this page. */
+  lastUpdated?: string | undefined;
 }
 
-const { title, description, headings = [] } = Astro.props;
+const { title, description, headings = [], editUrl, lastUpdated } = Astro.props;
 const currentPath = (Astro.props.currentPath ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const { prev, next } = adjacent(currentPath);
+const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
 ---
 
 <BaseLayout title={title} description={description}>
@@ -106,6 +112,31 @@ const { prev, next } = adjacent(currentPath);
               null
             )}
           </nav>
+        )
+      }
+
+      {/* Page meta — Edit on GitHub + last-updated. Sits between the prev/next
+          pager and the global Footer. */}
+      {
+        (editUrl || lastUpdatedRel) && (
+          <div class="page-meta">
+            {editUrl && (
+              <a
+                href={editUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="page-meta-edit"
+              >
+                <Icon name="lucide:pencil" class="w-3.5 h-3.5" />
+                Edit this page on GitHub
+              </a>
+            )}
+            {lastUpdatedRel && lastUpdated && (
+              <span class="page-meta-updated">
+                Last updated <time datetime={lastUpdated}>{lastUpdatedRel}</time>
+              </span>
+            )}
+          </div>
         )
       }
 

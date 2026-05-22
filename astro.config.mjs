@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import icon from 'astro-icon';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
@@ -27,6 +28,13 @@ export default defineConfig({
     mdx(),
     icon({
       include: { lucide: ['*'] },
+    }),
+    // Emits /sitemap-index.xml + /sitemap-0.xml at build. The `site:` value at
+    // the top of this config feeds the absolute URLs.
+    sitemap({
+      // Search-engine crawl filters — keep machine-only routes out of the index.
+      filter: (page) =>
+        !page.includes('/search-index.json') && !page.includes('/og/'),
     }),
   ],
 

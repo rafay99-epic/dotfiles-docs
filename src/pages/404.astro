@@ -1,0 +1,142 @@
+---
+// 404.astro — custom not-found page. Re-uses DocLayout chrome (sidebar, search,
+// theme toggle) so the user can still navigate without bouncing.
+
+import DocLayout from '../layouts/DocLayout.astro';
+import { Icon } from 'astro-icon/components';
+import { navGroups } from '../lib/nav';
+---
+
+<DocLayout title="Page not found — 404" description="That page doesn't exist (yet).">
+  <div class="not-found">
+    <div class="not-found-glyph" aria-hidden="true">404</div>
+    <h1>That page doesn't exist (yet)</h1>
+    <p>
+      The URL you tried isn't part of the docs. Probably a typo, an old link from
+      the legacy site, or a section you haven't written yet.
+    </p>
+
+    <div class="not-found-actions">
+      <a href="/" class="nf-btn nf-btn-primary">
+        <Icon name="lucide:home" class="w-4 h-4" />
+        Back to home
+      </a>
+      <button type="button" data-cmdk-open class="nf-btn">
+        <Icon name="lucide:search" class="w-4 h-4" />
+        Search docs (⌘K)
+      </button>
+    </div>
+
+    <div class="not-found-sections">
+      <p class="not-found-hint">Or jump straight into a section:</p>
+      <ul>
+        {
+          navGroups
+            .filter((g) => g.path)
+            .map((g) => (
+              <li>
+                <a href={g.path}>
+                  <Icon name={`lucide:${g.icon}`} class="w-4 h-4" />
+                  <span>{g.label}</span>
+                </a>
+              </li>
+            ))
+        }
+      </ul>
+    </div>
+  </div>
+</DocLayout>
+
+<style>
+  .not-found {
+    padding: 2rem 0 4rem;
+    text-align: center;
+  }
+  .not-found-glyph {
+    font-family: var(--font-mono);
+    font-size: clamp(4rem, 14vw, 8rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-tn-blue);
+    opacity: 0.25;
+    margin-bottom: 1rem;
+  }
+  .not-found h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-tn-fg);
+    margin-bottom: 0.75rem;
+  }
+  .not-found > p {
+    color: var(--color-tn-sub);
+    max-width: 48ch;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+  .not-found-actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .nf-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--color-tn-bg2);
+    border: 1px solid var(--color-tn-border);
+    border-radius: 0.5rem;
+    color: var(--color-tn-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.12s, color 0.12s;
+  }
+  .nf-btn:hover {
+    border-color: var(--color-tn-blue);
+    color: var(--color-tn-blue);
+  }
+  .nf-btn-primary {
+    background: var(--color-tn-blue);
+    border-color: var(--color-tn-blue);
+    color: white;
+  }
+  .nf-btn-primary:hover {
+    opacity: 0.9;
+    color: white;
+  }
+  .not-found-hint {
+    color: var(--color-tn-sub);
+    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+  }
+  .not-found-sections ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .not-found-sections a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--color-tn-bg2);
+    border: 1px solid var(--color-tn-border);
+    border-radius: 0.5rem;
+    color: var(--color-tn-sub);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  .not-found-sections a:hover {
+    color: var(--color-tn-blue);
+    border-color: var(--color-tn-blue);
+  }
+</style>

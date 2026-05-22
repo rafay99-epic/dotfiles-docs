@@ -65,7 +65,20 @@ Exit codes: `0` = mounted (already or just now), `1` = NAS not configured in `lo
 
 <h2 id="downloads-sort">Downloads auto-sort — `sort-downloads`</h2>
 
-A LaunchAgent watches `~/Downloads` via `WatchPaths` and fires `bin/sort-downloads` whenever a file appears. The script classifies each file by extension (or name, for `Screenshot *`) and routes it to the matching category folder on the NAS. Plist keys: `WatchPaths`, `ThrottleInterval=30`, `RunAtLoad=true`, `StartOnMount=true`.
+A LaunchAgent watches `~/Downloads` via `WatchPaths` and fires `bin/sort-downloads` whenever a file appears. The script classifies each file by extension (or name, for `Screenshot *`) and routes it to the matching category folder on the NAS. Plist keys: `WatchPaths`, `ThrottleInterval=30`, `RunAtLoad=true`, `StartOnMount=true`, `StartInterval=300`.
+
+<Callout type="warn" title="Why we also poll every 5 minutes">
+  `WatchPaths` on macOS is not reliable for long-running agents — verified empirically. The agent
+  stays loaded, `launchctl print` shows `watching=1`, the directory's mtime visibly changes on each
+  new download, and yet the agent stops firing for hours at a stretch (observed: a 2+ hour silence
+  while four files piled up in `~/Downloads`). Possible culprits: Sequoia's "Background Activity"
+  throttling unsigned LaunchAgents, fsevents subscription starvation, or a launchd state-machine
+  bug. Pragmatic fix is `StartInterval=300` — a 5-minute polling safety net. The script's no-op
+  path when Downloads is empty is ~10 ms (stat, lock, exit), so the cost is negligible. Worst-case
+  file-to-NAS lag becomes 5 minutes, which is fine for downloads. Defense in depth: `WatchPaths`
+  for sub-second response when it works, `StartOnMount` for NAS reconnect, `StartInterval` as the
+  guarantee, and [`nas-mount`](#retry-layer)'s direct-exec for the boot race.
+</Callout>
 
 <CodeBlock
   title="category routing"

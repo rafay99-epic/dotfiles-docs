@@ -19,16 +19,53 @@ The share `smb://<USER>@<NAS-IP>/media` is mounted at `/Volumes/media` by a hidd
   code={`osascript -e 'mount volume "smb://<USER>@<NAS-IP>/media"'`}
 />
 
-<Callout type="warn" title="Why there's no launchd auto-mount">
+<Callout type="warn" title="Why `mount_smbfs` from a script isn't viable">
   We tried. Two real blockers: `/Volumes` is owned by `root:wheel` so a user-context process can't
   `mkdir` the mountpoint, and `mount_smbfs` doesn't read passwords from the Keychain (fails with
   *Authentication error 77*). Only Finder's privileged `autodiskmount` helper does both. So the
-  Finder Login Item stays the canonical auto-mount mechanism.
+  Finder Login Item stays the canonical auto-mount mechanism — backed up by a retry layer (next).
 </Callout>
+
+<h3 id="retry-layer">Retry layer — `nas-mount` + LaunchAgent</h3>
+
+The `.inetloc` Login Item fires the moment you log in — often *before* Wi-Fi has associated. When that happens Finder errors out and never retries, leaving you staring at an unmounted share until you click `media` in the Finder sidebar manually. `bin/nas-mount` is the fix.
+
+It checks whether `/Volumes/media` is already mounted (instant early-out). If not, it asks Finder to mount the share via `osascript` — the same path the `.inetloc` uses, so the saved Keychain credential just works. No `mount_smbfs`, no Auth-77, no `mkdir` race on `/Volumes`. Six attempts with 15 s between, ~90 s total budget — comfortably covering Wi-Fi association + DHCP + mDNS at login.
+
+A LaunchAgent (`com.prometheus.nas-mount.plist`) wraps the script and fires it at every login. Both the `.inetloc` and the agent run on login; whichever wins the race, the other no-ops.
+
+<Callout type="info" title="After a successful mount, nas-mount kicks sort-downloads — and not via launchctl">
+  Once the share is up, `nas-mount` *directly execs* `~/.local/bin/sort-downloads` in the background
+  to clear any backlog that piled up while the NAS was offline. We deliberately don't go through
+  `launchctl start com.prometheus.sort-downloads` — it silently no-ops when the target agent is
+  inside its `ThrottleInterval`, which at boot is exactly when `sort-downloads`' own `RunAtLoad`
+  fired and bailed because the NAS wasn't up yet. Direct exec sidesteps both the throttle and
+  macOS Sequoia's "Background Activity" gating for unsigned LaunchAgents.
+</Callout>
+
+<CodeBlock
+  title="nas-mount usage"
+  copy={`nas-mount               # retry until mounted, ~90 s budget
+nas-mount -1            # one attempt, no retry loop
+nas-mount -v            # verbose: tee log to stdout
+
+# fires automatically at login via com.prometheus.nas-mount LaunchAgent
+launchctl start com.prometheus.nas-mount   # kick by hand
+tail -f ~/.nas-mount/nas-mount.log         # watch the chain`}
+  code={`nas-mount               # retry until mounted, ~90 s budget
+nas-mount -1            # one attempt, no retry loop
+nas-mount -v            # verbose: tee log to stdout
+
+# fires automatically at login via com.prometheus.nas-mount LaunchAgent
+launchctl start com.prometheus.nas-mount   # kick by hand
+tail -f ~/.nas-mount/nas-mount.log         # watch the chain`}
+/>
+
+Exit codes: `0` = mounted (already or just now), `1` = NAS not configured in `local.env`, `2` = retries exhausted. Installer wires both pieces only when `HAS_NAS=true`.
 
 <h2 id="downloads-sort">Downloads auto-sort — `sort-downloads`</h2>
 
-A LaunchAgent watches `~/Downloads` via `WatchPaths` and fires `bin/sort-downloads` whenever a file appears. The script classifies each file by extension (or name, for `Screenshot *`) and routes it to the matching category folder on the NAS.
+A LaunchAgent watches `~/Downloads` via `WatchPaths` and fires `bin/sort-downloads` whenever a file appears. The script classifies each file by extension (or name, for `Screenshot *`) and routes it to the matching category folder on the NAS. Plist keys: `WatchPaths`, `ThrottleInterval=30`, `RunAtLoad=true`, `StartOnMount=true`.
 
 <CodeBlock
   title="category routing"
@@ -44,6 +81,8 @@ Other         · everything else`}
 />
 
 Safety: bails cleanly if the NAS isn't mounted, skips partial downloads (`.crdownload`, `.part`, …), waits 30 s for in-flight files to settle, silently ignores macOS metadata (`.DS_Store`, `.localized`, AppleDouble shadows). Cross-volume copy uses `cp -Xp` into a `.partial-$$` temp file, then renames to final, then unlinks source — a NAS dropout mid-copy never strands a file half-way.
+
+**Reconnect handling.** At boot the agent's `RunAtLoad` fires before the NAS has come up, so it bails ("NAS not mounted — skipping sweep") and leaves files in place. The chain is restarted by [`nas-mount`](#retry-layer): once it successfully mounts the share, it directly execs `sort-downloads` to clear the backlog. We don't rely on the plist's `StartOnMount` for this — verified empirically that the disk-arbitration event launchd watches isn't always emitted for SMB shares mounted via Finder + osascript. The key stays on the plist as belt-and-suspenders (it's idempotent), but the deterministic chain is the direct exec from `nas-mount`.
 
 <CodeBlock
   title="manual usage"
@@ -167,11 +206,14 @@ Monthly Time Machine backups to a separate SMB share (`smb://<USER>@<NAS-IP>/tim
 <CodeBlock title="at a glance" code={`cd /Volumes/media                                # jump in (also: alias \`media\`)
 open /Volumes/media                              # open in Finder
 
-sort-downloads -n # preview Downloads auto-sort
-archive-project -n # preview code archive candidates
-archive-project --months=6 # stricter one-off threshold
+nas-mount                                        # re-mount with retries
+nas-mount -1                                     # one attempt, no retry
+sort-downloads -n                                # preview Downloads auto-sort
+archive-project -n                               # preview code archive candidates
+archive-project --months=6                       # stricter one-off threshold
 
-tail -f ~/.sort-download/sort-downloads.log # auto-sort activity
-tail -f ~/.archive-project/archive.log # archive history
+tail -f ~/.nas-mount/nas-mount.log               # mount + chain history
+tail -f ~/.sort-download/sort-downloads.log      # auto-sort activity
+tail -f ~/.archive-project/archive.log           # archive history
 
 osascript -e 'mount volume "smb://&lt;USER&gt;@&lt;NAS-IP&gt;/media"' # re-mount by hand`} />

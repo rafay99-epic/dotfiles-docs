@@ -47,12 +47,7 @@ export function extractHeadings(body: string): DocHeading[] {
       // explicit names so noUncheckedIndexedAccess doesn't treat them as
       // `string | undefined`. The schema parse at function exit is the final
       // guard against a malformed value sneaking through.
-      const [, depthRaw, slug, text] = html as unknown as readonly [
-        string,
-        string,
-        string,
-        string,
-      ];
+      const [, depthRaw, slug, text] = html as unknown as readonly [string, string, string, string];
       out.push({
         depth: Number.parseInt(depthRaw, 10),
         slug,

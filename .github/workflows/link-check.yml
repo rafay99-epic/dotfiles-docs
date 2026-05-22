@@ -1,0 +1,64 @@
+name: link-check
+
+# Verifies every link in the built HTML resolves. Runs:
+#   - on every PR (catches typos before merge)
+#   - every Monday at 09:00 UTC (catches link rot — external pages that
+#     disappear over time)
+#
+# Uses Lychee — the standard-issue link checker for static sites. The config
+# (.lychee.toml) excludes external rate-limited hosts (GitHub raw, etc.) and
+# any "fake-looking" placeholder URLs in the dotfiles docs.
+on:
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: link-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  lychee:
+    name: Lychee
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build site (needed so Lychee scans the rendered HTML)
+        run: bun run build
+
+      - name: Restore Lychee response cache
+        uses: actions/cache@v4
+        with:
+          path: .lycheecache
+          key: lychee-cache-${{ github.run_id }}
+          restore-keys: lychee-cache-
+
+      - name: Lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config .lychee.toml --cache --max-cache-age 1d "dist/**/*.html"
+          fail: true
+          output: ./lychee-report.md
+
+      - name: File issue on scheduled-run failure
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        uses: peter-evans/create-issue-from-file@v5
+        with:
+          title: 'Link-check failed (scheduled run)'
+          content-filepath: ./lychee-report.md
+          labels: bug, link-check

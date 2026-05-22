@@ -86,9 +86,6 @@ export function adjacent(currentPath: string): {
   const idx = allNavItems.findIndex((i) => i.path === currentPath);
   return {
     prev: idx > 0 ? (allNavItems[idx - 1] ?? null) : null,
-    next:
-      idx >= 0 && idx < allNavItems.length - 1
-        ? (allNavItems[idx + 1] ?? null)
-        : null,
+    next: idx >= 0 && idx < allNavItems.length - 1 ? (allNavItems[idx + 1] ?? null) : null,
   };
 }

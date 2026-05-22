@@ -54,11 +54,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       navTop.map((item) => {
         const active = item.path === currentPath;
         return (
-          <a
-            href={item.path}
-            class={`sb-link ${active ? 'active' : ''}`}
-            title={item.label}
-          >
+          <a href={item.path} class={`sb-link ${active ? 'active' : ''}`} title={item.label}>
             <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
             <span class="sb-text">{item.label}</span>
           </a>
@@ -75,11 +71,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
           {group.items.map((item) => {
             const active = item.path === currentPath;
             return (
-              <a
-                href={item.path}
-                class={`sb-link ${active ? 'active' : ''}`}
-                title={item.label}
-              >
+              <a href={item.path} class={`sb-link ${active ? 'active' : ''}`} title={item.label}>
                 <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
                 <span class="sb-text">{item.label}</span>
               </a>
@@ -91,12 +83,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 
   <div class="sb-footer">
-    <button
-      data-theme-toggle
-      class="sb-footer-btn"
-      aria-label="Toggle theme"
-      title="Toggle theme"
-    >
+    <button data-theme-toggle class="sb-footer-btn" aria-label="Toggle theme" title="Toggle theme">
       <Icon name="lucide:moon" class="w-4 h-4 shrink-0" />
       <span class="sb-text">Toggle theme</span>
     </button>

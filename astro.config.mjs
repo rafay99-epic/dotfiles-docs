@@ -33,8 +33,7 @@ export default defineConfig({
     // the top of this config feeds the absolute URLs.
     sitemap({
       // Search-engine crawl filters — keep machine-only routes out of the index.
-      filter: (page) =>
-        !page.includes('/search-index.json') && !page.includes('/og/'),
+      filter: (page) => !page.includes('/search-index.json') && !page.includes('/og/'),
     }),
   ],
 

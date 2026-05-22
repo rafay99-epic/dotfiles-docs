@@ -25,11 +25,11 @@ const repoRoot = process.cwd();
 
 function gitDateFor(absPath: string): string | null {
   try {
-    const out = execFileSync(
-      'git',
-      ['log', '-1', '--format=%aI', '--', absPath],
-      { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
-    ).trim();
+    const out = execFileSync('git', ['log', '-1', '--format=%aI', '--', absPath], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
     return out.length > 0 ? out : null;
   } catch {
     return null;

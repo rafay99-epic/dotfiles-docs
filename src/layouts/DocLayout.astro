@@ -47,14 +47,12 @@ const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
       tabindex="-1"
       class="flex-1 min-w-0 px-5 lg:px-12 py-8 lg:py-10 max-w-4xl mx-auto w-full"
     >
-      {/* data-pagefind-body scopes the search index to only the article
+      {
+        /* data-pagefind-body scopes the search index to only the article
           content (excludes sidebar/header/footer). title + url are auto-
-          extracted from the page; section comes from the meta hint. */}
-      <article
-        class="prose-doc"
-        data-pagefind-body
-        data-pagefind-meta={`title:${title}`}
-      >
+          extracted from the page; section comes from the meta hint. */
+      }
+      <article class="prose-doc" data-pagefind-body data-pagefind-meta={`title:${title}`}>
         <slot />
       </article>
 
@@ -79,10 +77,12 @@ const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
         )
       }
 
-      {/* Prev / Next pager — wires the 4-section flow into a linear reading
+      {
+        /* Prev / Next pager — wires the 4-section flow into a linear reading
           experience. When only one direction exists (first or last page in the
           flow), the single card spans both grid columns so it doesn't hang
-          lonely on one side of the layout. */}
+          lonely on one side of the layout. */
+      }
       {
         (prev || next) && (
           <nav
@@ -115,27 +115,22 @@ const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
                 </div>
                 <div class="text-tn-fg font-semibold text-sm">{next.label}</div>
               </a>
-            ) : (
-              /* Symmetric placeholder when there is no Next. The Previous card
+            ) : /* Symmetric placeholder when there is no Next. The Previous card
                  already spans both columns via `sm:col-span-2` above. */
-              null
-            )}
+            null}
           </nav>
         )
       }
 
-      {/* Page meta — Edit on GitHub + last-updated. Sits between the prev/next
-          pager and the global Footer. */}
+      {
+        /* Page meta — Edit on GitHub + last-updated. Sits between the prev/next
+          pager and the global Footer. */
+      }
       {
         (editUrl || lastUpdatedRel) && (
           <div class="page-meta">
             {editUrl && (
-              <a
-                href={editUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="page-meta-edit"
-              >
+              <a href={editUrl} target="_blank" rel="noopener noreferrer" class="page-meta-edit">
                 <Icon name="lucide:pencil" class="w-3.5 h-3.5" />
                 Edit this page on GitHub
               </a>

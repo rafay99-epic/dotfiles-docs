@@ -209,9 +209,7 @@ export const GET: APIRoute = async ({ props }) => {
     ],
   });
 
-  const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } })
-    .render()
-    .asPng();
+  const png = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 
   return new Response(new Uint8Array(png), {
     headers: {

@@ -1,0 +1,40 @@
+# Lychee link-check configuration — used by .github/workflows/link-check.yml.
+
+# Wait a couple of seconds before retrying a flaky link.
+max_retries = 2
+retry_wait_time = 2
+
+# Reasonable timeout per link.
+timeout = 20
+
+# Allow up to this many concurrent requests.
+max_concurrency = 16
+
+# Cache responses on disk so repeated checks don't hammer every host.
+cache = true
+max_cache_age = "1d"
+
+# Don't bail on the first failure — gather a full report.
+include_verbatim = false
+
+# Plain http(s) only. Skip non-http schemes (mailto:, javascript:, etc.).
+accept = [200, 206, 301, 302, 304, 308, 403, 429]
+
+# Hosts known to rate-limit / 403 anonymous requests. Skipping them keeps the
+# check honest about REAL breakage instead of CI noise.
+exclude = [
+  # GitHub repo edit URLs only resolve when authenticated; the path is verified
+  # by hand when added.
+  "^https?://github.com/rafay99-epic/dotfiles-docs/edit/",
+  # Twitter/X aggressively blocks programmatic checks.
+  "^https?://(www\\.)?(twitter|x)\\.com",
+  # localhost/127.0.0.1 from dev examples.
+  "^https?://(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)",
+]
+
+# Skip placeholders the docs intentionally use as <NAS-IP> / <USER> stand-ins.
+exclude_path = [
+  # Pagefind ships a default UI we don't render — its inline links don't matter
+  # for the site's link health.
+  "dist/pagefind/",
+]

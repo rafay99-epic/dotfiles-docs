@@ -43,11 +43,17 @@ try {
   // -j strips paths so the archive is flat (foo.png instead of
   // wallpapers/foo.png inside the zip); -q quiets the per-file log; -X drops
   // extra macOS xattrs that bloat the file.
-  execFileSync('zip', ['-j', '-q', '-X', outputZip, ...entries.map((e) => resolve(wallpapersDir, e))], {
-    stdio: ['ignore', 'inherit', 'inherit'],
-  });
+  execFileSync(
+    'zip',
+    ['-j', '-q', '-X', outputZip, ...entries.map((e) => resolve(wallpapersDir, e))],
+    {
+      stdio: ['ignore', 'inherit', 'inherit'],
+    },
+  );
 
-  log(`bundled ${entries.length} wallpaper${entries.length === 1 ? '' : 's'} → public/wallpapers.zip`);
+  log(
+    `bundled ${entries.length} wallpaper${entries.length === 1 ? '' : 's'} → public/wallpapers.zip`,
+  );
 } catch (err) {
   // Don't fail the build on a missing `zip` binary or any other zip mishap —
   // the gallery still works without the archive (each image downloads

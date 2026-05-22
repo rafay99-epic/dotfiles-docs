@@ -1,0 +1,95 @@
+---
+// Toc.astro — "On this page" right-rail TOC.
+// Visible on xl+ screens; hidden on smaller viewports (where the prose itself
+// takes the full main column). Scroll-spy highlights the active section.
+
+import type { DocHeading } from '../lib/headings';
+
+interface Props {
+  headings: DocHeading[];
+}
+
+const { headings } = Astro.props;
+// Only show h2 / h3 — deeper levels (h4+) would crowd the rail.
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{
+  items.length > 0 && (
+    <aside class="toc" aria-label="On this page">
+      <div class="toc-label">On this page</div>
+      <nav>
+        <ul class="toc-list">
+          {items.map((h) => (
+            <li class={`toc-item toc-depth-${h.depth}`}>
+              <a href={`#${h.slug}`} data-toc-slug={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  )
+}
+
+<script is:inline>
+  // Scroll-spy — highlight whichever heading is currently top-most in view.
+  (function initToc() {
+    const links = document.querySelectorAll('.toc a[data-toc-slug]');
+    if (!links.length) return;
+
+    const bySlug = new Map();
+    links.forEach((a) => bySlug.set(a.getAttribute('data-toc-slug'), a));
+
+    // Observe every heading we have a TOC entry for.
+    const targets = [];
+    bySlug.forEach((_a, slug) => {
+      const el = document.getElementById(slug);
+      if (el) targets.push(el);
+    });
+
+    if (!targets.length) return;
+
+    function setActive(slug) {
+      links.forEach((a) => a.classList.toggle('active', a.getAttribute('data-toc-slug') === slug));
+    }
+
+    // IntersectionObserver-based active tracking. Trigger zone is the top
+    // third of the viewport so the active heading matches what the reader
+    // is actually looking at.
+    let lastActive = null;
+    const io = new IntersectionObserver(
+      (entries) => {
+        // Of the headings currently intersecting, the top-most wins.
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => e.target)
+          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        if (visible[0]) {
+          const slug = visible[0].id;
+          if (slug !== lastActive) {
+            lastActive = slug;
+            setActive(slug);
+          }
+        }
+      },
+      { rootMargin: '-80px 0px -66% 0px', threshold: [0, 1] },
+    );
+
+    targets.forEach((t) => io.observe(t));
+
+    // Smooth-scroll without losing the # in the URL.
+    links.forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const slug = a.getAttribute('data-toc-slug');
+        const target = document.getElementById(slug);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.replaceState(null, '', '#' + slug);
+        }
+      });
+    });
+  })();
+</script>

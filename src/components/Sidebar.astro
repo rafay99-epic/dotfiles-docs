@@ -9,29 +9,57 @@ import { navTop, navGroups } from '../lib/nav';
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<aside id="desktop-sidebar" class="hidden lg:flex flex-col shrink-0 h-screen sticky top-0">
+<aside
+  id="desktop-sidebar"
+  class="hidden lg:flex flex-col shrink-0 h-screen sticky top-0"
+  aria-label="Primary navigation"
+>
   <div class="sb-header">
     <div class="sb-brand">
       <Icon name="lucide:zap" class="w-4 h-4 text-tn-blue shrink-0" />
-      <div>
+      <div class="sb-brand-text">
         <div class="sb-brand-name">Prometheus</div>
         <div class="sb-brand-sub">Tokyo Night · macOS</div>
       </div>
     </div>
-    <button class="sb-toggle-btn" aria-label="Toggle sidebar" title="Toggle sidebar">
-      <Icon name="lucide:chevron-left" class="w-4 h-4" />
+    <button
+      type="button"
+      data-sb-toggle
+      class="sb-toggle-btn"
+      aria-label="Collapse sidebar"
+      aria-expanded="true"
+      title="Collapse sidebar"
+    >
+      <Icon name="lucide:chevron-left" class="w-4 h-4 sb-toggle-icon" />
     </button>
   </div>
 
   <nav class="sb-nav flex-1" aria-label="Documentation navigation">
+    {/* Search docs button — opens the Cmd+K palette. */}
+    <button
+      type="button"
+      data-cmdk-open
+      class="sb-search-btn"
+      aria-label="Search documentation"
+      title="Search docs (⌘K)"
+    >
+      <Icon name="lucide:search" class="w-4 h-4 shrink-0" />
+      <span class="sb-text">Search docs…</span>
+      <kbd class="sb-search-hint">⌘K</kbd>
+    </button>
+
     {/* Top-level items (Overview) — no group header */}
     {
       navTop.map((item) => {
         const active = item.path === currentPath;
         return (
-          <a href={item.path} class={`sb-link ${active ? 'active' : ''}`}>
+          <a
+            href={item.path}
+            class={`sb-link ${active ? 'active' : ''}`}
+            title={item.label}
+          >
             <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
-            <span>{item.label}</span>
+            <span class="sb-text">{item.label}</span>
           </a>
         );
       })
@@ -40,13 +68,19 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     {
       navGroups.map((group) => (
         <>
-          <div class="sb-group-label">{group.label}</div>
+          <div class="sb-group-label" aria-hidden="true">
+            {group.label}
+          </div>
           {group.items.map((item) => {
             const active = item.path === currentPath;
             return (
-              <a href={item.path} class={`sb-link ${active ? 'active' : ''}`}>
+              <a
+                href={item.path}
+                class={`sb-link ${active ? 'active' : ''}`}
+                title={item.label}
+              >
                 <Icon name={`lucide:${item.icon}`} class="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span class="sb-text">{item.label}</span>
               </a>
             );
           })}
@@ -56,18 +90,54 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 
   <div class="sb-footer">
-    <button data-theme-toggle class="sb-footer-btn" aria-label="Toggle theme" title="Toggle theme">
+    <button
+      data-theme-toggle
+      class="sb-footer-btn"
+      aria-label="Toggle theme"
+      title="Toggle theme"
+    >
       <Icon name="lucide:moon" class="w-4 h-4 shrink-0" />
-      <span>Toggle theme</span>
+      <span class="sb-text">Toggle theme</span>
     </button>
     <a
       href="https://github.com/rafay99-epic/dotfiles"
       target="_blank"
       rel="noopener noreferrer"
       class="sb-footer-btn"
+      title="View on GitHub"
     >
       <Icon name="lucide:github" class="w-4 h-4 shrink-0" />
-      <span>View on GitHub</span>
+      <span class="sb-text">View on GitHub</span>
     </a>
   </div>
 </aside>
+
+<script is:inline>
+  // Sidebar collapse/expand. Persists to localStorage so the user's choice
+  // sticks across navigations and page reloads.
+  (function initSidebarToggle() {
+    const KEY = 'sidebar-collapsed';
+    const sb = document.getElementById('desktop-sidebar');
+    if (!sb) return;
+
+    function apply(collapsed) {
+      sb.classList.toggle('collapsed', collapsed);
+      const btn = sb.querySelector('[data-sb-toggle]');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        btn.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+        btn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+      }
+    }
+
+    apply(localStorage.getItem(KEY) === '1');
+
+    sb.querySelectorAll('[data-sb-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = !sb.classList.contains('collapsed');
+        apply(next);
+        localStorage.setItem(KEY, next ? '1' : '0');
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,240 @@
+---
+// =============================================================================
+// SearchPalette.astro — Cmd+K / Ctrl+K / "/" docs search.
+// =============================================================================
+// Renders the modal markup once + a single inline script that lazy-loads
+// /search-index.json on first open and caches it for the session.
+// Mounted from BaseLayout so it appears on every page.
+
+import { Icon } from 'astro-icon/components';
+---
+
+<div id="cmdk" class="cmdk-hidden" aria-hidden="true">
+  <div class="cmdk-backdrop"></div>
+  <div class="cmdk-modal" role="dialog" aria-modal="true" aria-label="Search documentation">
+    <div class="cmdk-input-wrap">
+      <Icon name="lucide:search" class="cmdk-input-icon" aria-hidden="true" />
+      <input
+        id="cmdk-input"
+        type="text"
+        placeholder="Search docs…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search query"
+        aria-controls="cmdk-results"
+      />
+      <kbd class="cmdk-esc">ESC</kbd>
+    </div>
+    <div id="cmdk-results" class="cmdk-results" role="listbox" aria-label="Search results"></div>
+    <div class="cmdk-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>↵</kbd> select</span>
+      <span><kbd>esc</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  // ============================================================================
+  // Search palette — initialised on every page (re-runs on Astro view-transition
+  // navigations would re-bind, but we're plain MPA so once-per-load is enough).
+  // ============================================================================
+  (function initSearchPalette() {
+    const palette = document.getElementById('cmdk');
+    if (!palette) return;
+
+    const backdrop = palette.querySelector('.cmdk-backdrop');
+    const input = palette.querySelector('#cmdk-input');
+    const results = palette.querySelector('#cmdk-results');
+
+    let searchIndex = null;
+    let activeIndex = 0;
+    let lastResults = [];
+
+    function isOpen() {
+      return !palette.classList.contains('cmdk-hidden');
+    }
+
+    async function loadIndex() {
+      try {
+        const res = await fetch('/search-index.json', { cache: 'force-cache' });
+        searchIndex = await res.json();
+      } catch (e) {
+        searchIndex = [];
+        console.warn('[cmdk] failed to load search index:', e);
+      }
+    }
+
+    async function open() {
+      palette.classList.remove('cmdk-hidden');
+      palette.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      if (!searchIndex) await loadIndex();
+      render('');
+      setTimeout(() => input.focus(), 0);
+    }
+
+    function close() {
+      palette.classList.add('cmdk-hidden');
+      palette.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      input.blur();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(
+        /[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+      );
+    }
+
+    // Scoring mirrors the legacy site exactly so search feels identical:
+    // title-prefix > title-contains > page-contains > snippet-contains.
+    function score(item, q) {
+      const t = item.title.toLowerCase();
+      const p = (item.page || '').toLowerCase();
+      const s = (item.snippet || '').toLowerCase();
+      if (t === q) return 1000;
+      if (t.startsWith(q)) return 500;
+      if (t.includes(q)) return 200;
+      if (p.includes(q)) return 80;
+      if (s.includes(q)) return 30;
+      return 0;
+    }
+
+    function highlight(text, q) {
+      if (!q) return escapeHtml(text);
+      const i = text.toLowerCase().indexOf(q);
+      if (i < 0) return escapeHtml(text);
+      return (
+        escapeHtml(text.slice(0, i)) +
+        '<mark>' +
+        escapeHtml(text.slice(i, i + q.length)) +
+        '</mark>' +
+        escapeHtml(text.slice(i + q.length))
+      );
+    }
+
+    function render(query) {
+      const q = (query || '').trim().toLowerCase();
+      let items;
+      if (!q) {
+        items = (searchIndex || []).slice(0, 14);
+      } else {
+        items = (searchIndex || [])
+          .map((it) => ({ it, s: score(it, q) }))
+          .filter((x) => x.s > 0)
+          .sort((a, b) => b.s - a.s || a.it.title.localeCompare(b.it.title))
+          .slice(0, 30)
+          .map((x) => x.it);
+      }
+      lastResults = items;
+      activeIndex = 0;
+
+      if (!items.length) {
+        results.innerHTML =
+          '<div class="cmdk-empty">No matches for "<strong>' +
+          escapeHtml(query) +
+          '</strong>"</div>';
+        return;
+      }
+
+      results.innerHTML = items
+        .map((it, i) => {
+          // Icon glyph is rendered inline as an SVG-less Unicode fallback so we
+          // don't need to instantiate astro-icon at runtime.
+          const iconChar = it.kind === 'section' ? '#' : '›';
+          return (
+            '<a href="' +
+            it.url +
+            '" class="cmdk-item ' +
+            (i === 0 ? 'active' : '') +
+            '" data-i="' +
+            i +
+            '" role="option">' +
+            '<span class="cmdk-item-icon" aria-hidden="true">' +
+            iconChar +
+            '</span>' +
+            '<div class="cmdk-item-text">' +
+            '<div class="cmdk-item-title">' +
+            highlight(it.title, q) +
+            '</div>' +
+            '<div class="cmdk-item-meta">' +
+            escapeHtml(it.page) +
+            (it.kind === 'section' ? ' · section' : '') +
+            '</div>' +
+            '</div>' +
+            '<span class="cmdk-item-enter" aria-hidden="true">↵</span>' +
+            '</a>'
+          );
+        })
+        .join('');
+    }
+
+    function setActive(idx) {
+      const items = results.querySelectorAll('.cmdk-item');
+      if (!items.length) return;
+      activeIndex = (idx + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
+      items[activeIndex].scrollIntoView({ block: 'nearest' });
+    }
+
+    input.addEventListener('input', () => render(input.value));
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(activeIndex - 1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const item = lastResults[activeIndex];
+        if (item) {
+          close();
+          location.href = item.url;
+        }
+      }
+    });
+
+    results.addEventListener('click', (e) => {
+      const a = e.target.closest('.cmdk-item');
+      if (a) close();
+    });
+
+    backdrop.addEventListener('click', close);
+
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const isMac = navigator.platform.toUpperCase().includes('MAC');
+      const modKey = isMac ? e.metaKey : e.ctrlKey;
+      if (modKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        isOpen() ? close() : open();
+        return;
+      }
+      if (e.key === '/' && !isOpen() && !isTypingTarget(e.target)) {
+        e.preventDefault();
+        open();
+        return;
+      }
+      if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault();
+        close();
+      }
+    });
+
+    // Anything with [data-cmdk-open] opens the palette — wired up from the
+    // sidebar / mobile header buttons.
+    document.querySelectorAll('[data-cmdk-open]').forEach((btn) => {
+      btn.addEventListener('click', () => open());
+    });
+  })();
+</script>

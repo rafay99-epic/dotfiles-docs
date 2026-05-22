@@ -2,49 +2,27 @@
 // Sidebar / mobile-nav source of truth.
 // =============================================================================
 //
-// The 4-section structure the user asked for: Installing, Installation,
-// Asking important questions, Configuration. Each section has child pages
-// (rendered from src/content/docs/<section>/*.mdx).
-//
-// To add a page: drop the MDX file under the right section folder, then add
-// an entry here. Keep `slug` matching the file's slug (folder + filename
-// without .mdx). `path` is what the router maps to.
+// The 4-section structure: Installing, Installation, Asking important
+// questions, Configuration, plus a Reference group for adjacent material.
+// Every entry is Zod-validated at module load so a typo in a path or icon
+// name turns into a build error instead of a runtime 404.
 
-export type NavItem = {
-  /** Display label in the sidebar. */
-  label: string;
-  /** Clean URL — must match what [...slug].astro renders. */
-  path: string;
-  /** Lucide icon name (without the `lucide:` prefix). */
-  icon: string;
-};
+import { z } from 'astro/zod';
+import { navGroupSchema, navItemSchema, type NavGroup, type NavItem } from './schemas';
 
-export type NavGroup = {
-  /** Section header in the sidebar (uppercase small-caps). */
-  label: string;
-  /** Lucide icon for the section header. */
-  icon: string;
-  /** Optional landing path for the section (link the header to its overview). */
-  path?: string;
-  /** Pages under this section. */
-  items: NavItem[];
-};
+const navTopSource = [{ label: 'Overview', path: '/', icon: 'home' }] as const;
 
-export const navTop: NavItem[] = [
-  { label: 'Overview', path: '/', icon: 'home' },
-];
-
-export const navGroups: NavGroup[] = [
+const navGroupsSource = [
   {
     label: 'Installing',
     icon: 'package',
     path: '/installing',
     items: [
-      { label: 'What gets installed', path: '/installing',           icon: 'boxes' },
-      { label: 'Apps & tools',        path: '/installing/apps',      icon: 'app-window' },
-      { label: 'Symlinks',            path: '/installing/symlinks',  icon: 'link' },
-      { label: 'Desktop & WM',        path: '/installing/desktop',   icon: 'layout-grid' },
-      { label: 'Terminal & Shell',    path: '/installing/terminal',  icon: 'terminal' },
+      { label: 'What gets installed', path: '/installing', icon: 'boxes' },
+      { label: 'Apps & tools', path: '/installing/apps', icon: 'app-window' },
+      { label: 'Symlinks', path: '/installing/symlinks', icon: 'link' },
+      { label: 'Desktop & WM', path: '/installing/desktop', icon: 'layout-grid' },
+      { label: 'Terminal & Shell', path: '/installing/terminal', icon: 'terminal' },
     ],
   },
   {
@@ -52,10 +30,10 @@ export const navGroups: NavGroup[] = [
     icon: 'download',
     path: '/installation',
     items: [
-      { label: 'How to install',  path: '/installation',          icon: 'rocket' },
-      { label: 'Quick install',   path: '/installation/quick',    icon: 'zap' },
-      { label: 'Manual install',  path: '/installation/manual',   icon: 'wrench' },
-      { label: 'Portability',     path: '/installation/portability', icon: 'laptop-minimal-check' },
+      { label: 'How to install', path: '/installation', icon: 'rocket' },
+      { label: 'Quick install', path: '/installation/quick', icon: 'zap' },
+      { label: 'Manual install', path: '/installation/manual', icon: 'wrench' },
+      { label: 'Portability', path: '/installation/portability', icon: 'laptop-minimal-check' },
     ],
   },
   {
@@ -63,9 +41,9 @@ export const navGroups: NavGroup[] = [
     icon: 'help-circle',
     path: '/questions',
     items: [
-      { label: 'The wizard',          path: '/questions',           icon: 'settings-2' },
-      { label: 'Every question',      path: '/questions/all',       icon: 'list-checks' },
-      { label: 'Reconfigure later',   path: '/questions/reconfigure', icon: 'refresh-cw' },
+      { label: 'The wizard', path: '/questions', icon: 'settings-2' },
+      { label: 'Every question', path: '/questions/all', icon: 'list-checks' },
+      { label: 'Reconfigure later', path: '/questions/reconfigure', icon: 'refresh-cw' },
     ],
   },
   {
@@ -73,34 +51,44 @@ export const navGroups: NavGroup[] = [
     icon: 'sliders-horizontal',
     path: '/configuration',
     items: [
-      { label: 'Your local.env',      path: '/configuration',                 icon: 'key-round' },
-      { label: 'Customize recipes',   path: '/configuration/customize',       icon: 'chef-hat' },
-      { label: 'NAS workflow',        path: '/configuration/nas',             icon: 'server' },
-      { label: 'Backup (Time Machine)', path: '/configuration/backup',        icon: 'hard-drive-upload' },
-      { label: 'macOS tweaks',        path: '/configuration/macos',           icon: 'cog' },
-      { label: 'Maintenance',         path: '/configuration/maintenance',     icon: 'refresh-cw' },
+      { label: 'Your local.env', path: '/configuration', icon: 'key-round' },
+      { label: 'Customize recipes', path: '/configuration/customize', icon: 'chef-hat' },
+      { label: 'NAS workflow', path: '/configuration/nas', icon: 'server' },
+      { label: 'Backup (Time Machine)', path: '/configuration/backup', icon: 'hard-drive-upload' },
+      { label: 'macOS tweaks', path: '/configuration/macos', icon: 'cog' },
+      { label: 'Maintenance', path: '/configuration/maintenance', icon: 'refresh-cw' },
     ],
   },
   {
     label: 'Reference',
     icon: 'book-open',
-    items: [
-      { label: 'Gallery',  path: '/gallery',  icon: 'images' },
-    ],
+    items: [{ label: 'Gallery', path: '/reference/gallery', icon: 'images' }],
   },
-];
+] as const;
 
-/** Flatten every item so [...slug].astro can do exact-match lookup. */
-export const allNavItems: NavItem[] = [
-  ...navTop,
-  ...navGroups.flatMap((g) => g.items),
-];
+// Runtime-validate at module load — a typo here surfaces immediately, not
+// after a deploy when someone clicks a broken sidebar link.
+export const navTop: readonly NavItem[] = z.array(navItemSchema).parse(navTopSource);
 
-/** Find next/prev for footer pager. */
-export function adjacent(currentPath: string) {
+export const navGroups: readonly NavGroup[] = z.array(navGroupSchema).parse(navGroupsSource);
+
+/** Flat list of every navigable item — used by the prev/next pager. */
+export const allNavItems: readonly NavItem[] = [...navTop, ...navGroups.flatMap((g) => g.items)];
+
+/** Find prev/next siblings around the current path. Returns `null` for the
+ *  ends of the list (so the pager can hide the missing arrow). The `?? null`
+ *  coalesce satisfies noUncheckedIndexedAccess, which (correctly) treats
+ *  array indexing as `T | undefined`. */
+export function adjacent(currentPath: string): {
+  prev: NavItem | null;
+  next: NavItem | null;
+} {
   const idx = allNavItems.findIndex((i) => i.path === currentPath);
   return {
-    prev: idx > 0 ? allNavItems[idx - 1] : null,
-    next: idx >= 0 && idx < allNavItems.length - 1 ? allNavItems[idx + 1] : null,
+    prev: idx > 0 ? (allNavItems[idx - 1] ?? null) : null,
+    next:
+      idx >= 0 && idx < allNavItems.length - 1
+        ? (allNavItems[idx + 1] ?? null)
+        : null,
   };
 }

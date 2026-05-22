@@ -1,0 +1,667 @@
+---
+title: Time Machine + TrueNAS — Setup Guide
+description: Step-by-step guide to setting up Time Machine backups over SMB to a self-hosted TrueNAS box, with a monthly LaunchDaemon schedule and helper commands.
+section: configuration
+order: 4
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+Full setup guide — dataset creation, SMB share, macOS destination, monthly schedule, and how to adapt every value for your own setup.
+
+This setup replaces a physical Time Machine drive with an SMB share on a self-hosted [TrueNAS](https://www.truenas.com/) server on your local network. You get the same hourly-style backups Apple ships, but to a box you own — and the dotfiles override the default _hourly_ schedule with a single backup on the **1st of each month at 03:00** to keep NAS storage usage low.
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-4">
+  <Callout type="success" title="You'll have">
+    - A dedicated TrueNAS dataset with a quota - An SMB share with the **Time Machine** purpose -
+    macOS registered to back up to it - A monthly LaunchDaemon (no hourly traffic) - `tm-status` and
+    `tm-backup` shell commands
+  </Callout>
+  <Callout type="danger" title="You won't need">
+    - An external Time Machine drive - iCloud / Backblaze / any cloud subscription - Apple-branded
+    Time Capsule hardware - NFS (Apple removed NFS support for TM)
+  </Callout>
+</div>
+
+<Callout type="info">
+  Placeholders `<NAS-IP>`, `<USER>`, and share names (`media`, `timemachine`) appear throughout this guide. Your real values live in `~/.config/dotfiles/local.env` (written by `./install.sh` on first run, never committed). The [Customization section](#customize) below lists every value you'd swap in.
+</Callout>
+
+<h2 id="prereqs">Prerequisites</h2>
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Thing</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>TrueNAS box running</strong>
+        </td>
+        <td>
+          SCALE or CORE, web UI reachable. This guide uses SCALE labels; CORE differs slightly.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>A storage pool</strong>
+        </td>
+        <td>
+          With enough free space for ~2-3x your Mac's data size. Mac uses 290 GB → plan for 600 GB-1
+          TB.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>A TrueNAS user</strong>
+        </td>
+        <td>
+          Created under <em>Credentials → Local Users</em>. Needs read/write on the dataset you'll
+          create.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Network reachability</strong>
+        </td>
+        <td>
+          Mac and TrueNAS on the same LAN. Wired Ethernet strongly recommended for the first backup.
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>macOS 13+ (Ventura or newer)</strong>
+        </td>
+        <td>Older versions work but the System Settings paths differ.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+_Setting up a TrueNAS server itself is out of scope. If you don't have one yet, the official [TrueNAS docs](https://www.truenas.com/docs/) are the place to start._
+
+<h2 id="part-1-dataset">Part 1 — TrueNAS: create the dataset</h2>
+
+Time Machine writes to a sparse-bundle disk image inside the share. A _dedicated_ dataset gives you per-feature quotas and snapshot policies separate from your other data.
+
+### 1.1 — Open the dataset tree
+
+Web UI → **Datasets** in the left sidebar. Click your pool (e.g. `media`) to expand it.
+
+### 1.2 — Add a child dataset
+
+Select the pool, click **Add Dataset**. Fill the form:
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Value</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>Name</strong>
+        </td>
+        <td>`timemachine`</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Dataset Preset</strong> / <strong>Share Type</strong>
+        </td>
+        <td>
+          <strong>SMB</strong> — this sets sensible permissions for SMB clients
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Advanced Options → Quota for this dataset</strong>
+        </td>
+        <td>
+          `250 GiB` (or your chosen ceiling — see <a href="#customize">customization</a>)
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+Click **Save**. The new dataset appears under your pool with path `/mnt/<pool>/timemachine`.
+
+### 1.3 — Why the quota matters
+
+Time Machine grows its sparse bundle until it fills the available space. Without a quota, it will eat your entire pool — starving every other share. The quota is a hard ceiling; once hit, TM rotates and deletes its oldest backups automatically.
+
+<h2 id="part-2-smb">Part 2 — TrueNAS: create the SMB share</h2>
+
+Apple removed NFS as a Time Machine destination years ago — SMB is the only network protocol that works. The share must have the **Time Machine** purpose flag enabled, or macOS will refuse it as a destination.
+
+### 2.1 — Add the share
+
+Web UI → **Shares** → **Windows (SMB) Shares** card → **Add**.
+
+### 2.2 — Fill the basic fields
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Field</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Path</strong></td><td>`/mnt/<pool>/timemachine` — the dataset from Part 1</td></tr>
+      <tr><td><strong>Name</strong></td><td>`timemachine` — this is the SMB share name clients use</td></tr>
+      <tr><td><strong>Enabled</strong></td><td>checked</td></tr>
+      <tr><td><strong>Purpose</strong> (critical)</td><td><strong>Time Machine Share</strong> (or <strong>Multi-user Time Machine</strong> on newer versions)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### 2.3 — Save and restart SMB
+
+Click **Save**. TrueNAS prompts to restart the SMB service so the new advertisement is picked up by Bonjour. Click **Yes**.
+
+### 2.4 — What the Purpose flag actually does
+
+Setting Purpose to _Time Machine Share_ tells Samba to enable the `vfs_fruit` module (Apple SMB extensions) and advertise the share via Bonjour with the `_adisk._tcp` service record. Without it, the share is just a plain SMB folder — usable for storage but invisible to System Settings → Time Machine.
+
+<Callout type="info">
+  If your TrueNAS version doesn't have a **Purpose** dropdown, leave it on *Default Share* and click
+  **Advanced Options** — there will be a **Time Machine** checkbox lower down. Same effect.
+</Callout>
+
+<h2 id="part-3-mount">Part 3 — macOS: mount and test write</h2>
+
+Mount the share once via Finder so macOS caches the credentials in your login Keychain. This avoids password prompts later.
+
+### 3.1 — Connect via Finder
+
+In Finder, press <kbd>⌘K</kbd> and enter the SMB URL:
+
+<CodeBlock
+  title="Connect to Server URL"
+  copy="smb://<NAS-IP>/timemachine"
+  code={`smb://&lt;NAS-IP&gt;/timemachine`}
+/>
+
+When prompted, choose **Registered User**, enter your TrueNAS username + password, and tick **Remember this password in my keychain**. The share mounts at `/Volumes/timemachine`.
+
+### 3.2 — Verify it's writable
+
+<CodeBlock
+  title="Write test from terminal"
+  copy="touch /Volumes/timemachine/.write-test && rm /Volumes/timemachine/.write-test && echo writable"
+  code={`touch /Volumes/timemachine/.write-test && \\
+rm /Volumes/timemachine/.write-test && \\
+echo writable`}
+/>
+
+If you don't see `writable`, fix the TrueNAS permissions before proceeding (Datasets → your dataset → Edit Permissions → grant your user write access).
+
+<h2 id="part-4-destination">Part 4 — macOS: register as Time Machine destination</h2>
+
+`tmutil setdestination` tells Time Machine where to back up. It does **not** read from your login Keychain — you must embed credentials in the URL once. After this command, macOS stores them in the System Keychain and you never need them again.
+
+### 4.1 — URL-encode the password
+
+If your password contains any of these characters, replace them before embedding in the URL:
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Character</th>
+        <th>Replace with</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`@`</td>
+        <td>`%40`</td>
+      </tr>
+      <tr>
+        <td>`:`</td>
+        <td>`%3A`</td>
+      </tr>
+      <tr>
+        <td>`/`</td>
+        <td>`%2F`</td>
+      </tr>
+      <tr>
+        <td>`#`</td>
+        <td>`%23`</td>
+      </tr>
+      <tr>
+        <td>`?`</td>
+        <td>`%3F`</td>
+      </tr>
+      <tr>
+        <td>`%`</td>
+        <td>`%25`</td>
+      </tr>
+      <tr>
+        <td>space</td>
+        <td>`%20`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+_Example: password `19March1999@` becomes `19March1999%40`._
+
+### 4.2 — Register the destination
+
+<CodeBlock
+  title="tmutil setdestination"
+  copy={`sudo tmutil setdestination -a "smb://USERNAME:URLENCODEDPASSWORD@TRUENAS_IP/timemachine"`}
+  code={`sudo tmutil setdestination -a "smb://USERNAME:URLENCODEDPASSWORD@TRUENAS_IP/timemachine"`}
+/>
+
+`-a` means _add_ (vs replacing existing destinations).
+
+### 4.3 — Enable and verify
+
+<CodeBlock
+  title="Enable + check"
+  copy={`sudo tmutil enable
+tmutil destinationinfo`}
+  code={`sudo tmutil enable
+tmutil destinationinfo`}
+/>
+
+`destinationinfo` should print the destination Name, Kind (Network), URL, and a UUID.
+
+<Callout type="warn">
+  We'll disable the `tmutil enable` setting in [Part 6](#part-6-schedule) in favour of the monthly
+  LaunchDaemon — but it needs to be enabled at least once to register.
+</Callout>
+
+<h2 id="part-5-exclusions">Part 5 — Exclusions</h2>
+
+By default Time Machine backs up everything. For a developer machine, that means hauling tens of GB of `node_modules`, build caches, and emulator disk images over the network — every backup. `tmutil addexclusion -p` permanently excludes a path (the `-p` flag pins the rule to the path string, so it applies even if the directory is deleted and recreated).
+
+### 5.1 — Apply the standard exclusions
+
+<CodeBlock
+  title="Run once after registering destination"
+  copy={`for p in \\
+  ~/Code/*/node_modules \\
+  ~/Code/*/.next \\
+  ~/Code/*/dist \\
+  ~/Code/*/build \\
+  ~/Code/*/.turbo \\
+  ~/.bun/install/cache \\
+  ~/.gradle/caches \\
+  ~/.android/avd \\
+  ~/.t3/worktrees \\
+  ~/.cache \\
+  ~/.npm \\
+  ~/.nvm/.cache \\
+  ~/Library/Caches \\
+  ~/Library/Developer/Xcode/DerivedData \\
+  ~/Library/Developer/CoreSimulator/Caches \\
+  /Volumes/media; do
+  [[ -e "$p" ]] && sudo tmutil addexclusion -p "$p"
+done`}
+  code={`{\`for p in \\\\
+  ~/Code/*/node_modules \\\\
+  ~/Code/*/.next \\\\
+  ~/Code/*/dist \\\\
+  ~/Code/*/build \\\\
+  ~/Code/*/.turbo \\\\
+  ~/.bun/install/cache \\\\
+  ~/.gradle/caches \\\\
+  ~/.android/avd \\\\
+  ~/.t3/worktrees \\\\
+  ~/.cache \\\\
+  ~/.npm \\\\
+  ~/.nvm/.cache \\\\
+  ~/Library/Caches \\\\
+  ~/Library/Developer/Xcode/DerivedData \\\\
+  ~/Library/Developer/CoreSimulator/Caches \\\\
+  /Volumes/media; do
+  [[ -e "$p" ]] && sudo tmutil addexclusion -p "$p"
+done\`}`}
+/>
+
+### 5.2 — Why each one
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Path</th><th>Why excluded</th></tr></thead>
+    <tbody>
+      <tr><td>`~/Code/*/node_modules`</td><td>Regenerable from `bun.lock` / `package-lock.json`</td></tr>
+      <tr><td>`~/Code/*/{.next,dist,build,.turbo}`</td><td>Build output — rebuildable</td></tr>
+      <tr><td>`~/.bun/install/cache`</td><td>Package manager cache — re-downloadable</td></tr>
+      <tr><td>`~/.gradle/caches`</td><td>Gradle artifacts — rebuildable</td></tr>
+      <tr><td>`~/.android/avd`</td><td>Emulator disk images, often tens of GB</td></tr>
+      <tr><td>`~/.t3/worktrees`</td><td>Git worktrees — clones of repos already on disk</td></tr>
+      <tr><td>`~/.cache` · `~/.npm` · `~/.nvm/.cache`</td><td>Tool caches</td></tr>
+      <tr><td>`~/Library/Caches`</td><td>App caches — every app refills these</td></tr>
+      <tr><td>`~/Library/Developer/Xcode/DerivedData`</td><td>Xcode intermediate build products</td></tr>
+      <tr><td>`~/Library/Developer/CoreSimulator/Caches`</td><td>iOS Simulator caches</td></tr>
+      <tr><td>`/Volumes/media`</td><td>Don't back up the NAS to itself!</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### 5.3 — Verifying and managing exclusions
+
+<CodeBlock
+  title="Check if a path is excluded"
+  copy="tmutil isexcluded ~/Code/somerepo/node_modules"
+  code={`tmutil isexcluded ~/Code/somerepo/node_modules`}
+/>
+
+<CodeBlock
+  title="Remove an exclusion"
+  copy="sudo tmutil removeexclusion -p ~/some/path"
+  code={`sudo tmutil removeexclusion -p ~/some/path`}
+/>
+
+<h2 id="part-6-schedule">Part 6 — Monthly LaunchDaemon</h2>
+
+Apple's default TM schedule is one backup per hour. Over a network link to a NAS with finite storage, that's wasteful and noisy. The dotfiles ship a LaunchDaemon that fires **once a month, on the 1st at 03:00**, and we disable Apple's hourly schedule via `tmutil disable`.
+
+### 6.1 — The plist
+
+Lives at `dotfiles/launchd/com.prometheus.tm-monthly.plist`. The key parts:
+
+<CodeBlock
+  title="Schedule fragment"
+  code={`<key>StartCalendarInterval</key>
+<dict>
+  <key>Day</key>    <integer>1</integer>
+  <key>Hour</key>   <integer>3</integer>
+  <key>Minute</key> <integer>0</integer>
+</dict>`}
+/>
+
+The plist runs `/usr/bin/tmutil startbackup --auto`. Installed as a _LaunchDaemon_ (not LaunchAgent), so it runs as `root` — no sudo prompt at fire time.
+
+### 6.2 — Install it
+
+<CodeBlock
+  title="install.sh handles this — manual version"
+  copy={`sudo cp ~/dotfiles/launchd/com.prometheus.tm-monthly.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo chmod 644       /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo launchctl load  /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo tmutil disable`}
+  code={`{\`sudo cp ~/dotfiles/launchd/com.prometheus.tm-monthly.plist /Library/LaunchDaemons/
+sudo chown root:wheel /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo chmod 644       /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo launchctl load  /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo tmutil disable    # kill the hourly schedule\`}`}
+/>
+
+### 6.3 — Verify
+
+<CodeBlock
+  title="Check it's registered"
+  copy="sudo launchctl list | grep tm-monthly"
+  code={`sudo launchctl list | grep tm-monthly`}
+/>
+
+A line like `-	0	com.prometheus.tm-monthly` means loaded and waiting. The middle column is the exit code of the last run (`-` = never run yet).
+
+### 6.4 — Test fire (without waiting for the 1st)
+
+<CodeBlock
+  title="Fire immediately"
+  copy="sudo launchctl start com.prometheus.tm-monthly"
+  code={`sudo launchctl start com.prometheus.tm-monthly`}
+/>
+
+<h2 id="part-7-helpers">Part 7 — Helper commands</h2>
+
+Two thin wrappers over `tmutil`. Both live in `dotfiles/bin/` and get symlinked to `~/.local/bin/` by `install.sh`.
+
+### `tm-status`
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`tm-status`</td>
+        <td>One-shot pretty status — phase, percent, bytes copied, file count</td>
+      </tr>
+      <tr>
+        <td>`tm-status --watch`</td>
+        <td>Live updates every 5 seconds (Ctrl+C to exit)</td>
+      </tr>
+      <tr>
+        <td>`tm-status --json`</td>
+        <td>Raw `tmutil status`, for scripts</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### `tm-backup`
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`tm-backup`</td>
+        <td>Trigger a backup if one isn't already running, then print status</td>
+      </tr>
+      <tr>
+        <td>`tm-backup --watch`</td>
+        <td>Trigger, then live-update progress until done</td>
+      </tr>
+      <tr>
+        <td>`tm-backup --stop`</td>
+        <td>Stop the running backup</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+_Use these between monthly fires — before a system update, before unplugging from the home network, after a big batch of work._
+
+<h2 id="customize">Customizing for your setup</h2>
+
+Every value in this guide is replaceable. Here's the map.
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Value</th><th>Reference setup</th><th>Where to change it</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>TrueNAS IP / hostname</strong></td>
+        <td>`<NAS-IP>`</td>
+        <td>In `~/.config/dotfiles/local.env` (`NAS_HOST`). `install.sh` picks it up for both the `.inetloc` auto-mount and the `tmutil setdestination` URL.</td>
+      </tr>
+      <tr>
+        <td><strong>TrueNAS username</strong></td>
+        <td>`<USER>`</td>
+        <td>In the SMB URLs everywhere (`smb://USER@...`)</td>
+      </tr>
+      <tr>
+        <td><strong>Pool name</strong></td>
+        <td>`media`</td>
+        <td>TrueNAS dataset path becomes `/mnt/<your-pool>/timemachine`</td>
+      </tr>
+      <tr>
+        <td><strong>Dataset / SMB share name</strong></td>
+        <td>`timemachine`</td>
+        <td>Wherever `timemachine` appears — in URLs, mount points, and the helper script paths. Just stay consistent.</td>
+      </tr>
+      <tr>
+        <td><strong>Quota</strong></td>
+        <td>`250 GiB`</td>
+        <td>Datasets → Edit → Advanced Options → Quota for this dataset. Rule of thumb: 2-3x your Mac's data size.</td>
+      </tr>
+      <tr>
+        <td><strong>Backup schedule</strong></td>
+        <td>Monthly, 1st at 03:00</td>
+        <td>Edit `StartCalendarInterval` in the plist (see below)</td>
+      </tr>
+      <tr>
+        <td><strong>Exclusions</strong></td>
+        <td>node_modules, build caches, AVDs, ...</td>
+        <td>Whatever paths you don't want backed up — add/remove with `tmutil addexclusion -p` / `removeexclusion -p`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Changing the schedule
+
+The plist's `StartCalendarInterval` dict is just cron-like keys. Examples:
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 my-4">
+  <CodeBlock
+    title="Daily at 03:00"
+    code={`{\`<dict>
+  <key>Hour</key>   <integer>3</integer>
+  <key>Minute</key> <integer>0</integer>
+</dict>\`}
+  `}
+  />
+  <CodeBlock
+    title="Weekly (Sunday 03:00)"
+    code={`{\`<dict>
+  <key>Weekday</key> <integer>0</integer>
+  <key>Hour</key>    <integer>3</integer>
+  <key>Minute</key>  <integer>0</integer>
+</dict>\`}
+  `}
+  />
+  <CodeBlock
+    title="Twice a month (1st & 15th)"
+    code={`{\`<array>
+  <dict><key>Day</key><integer>1</integer>
+       <key>Hour</key><integer>3</integer></dict>
+  <dict><key>Day</key><integer>15</integer>
+       <key>Hour</key><integer>3</integer></dict>
+</array>\`}
+  `}
+  />
+  <CodeBlock
+    title="Back to Apple's hourly default"
+    code={`sudo tmutil enable
+  `}
+  />
+</div>
+
+_After editing the plist, re-install: `sudo launchctl unload <path>` then re-copy and `load`. Or just run `install.sh` again — it does this idempotently._
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    "Backup destination doesn't support Time Machine"
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    The SMB share is missing the *Time Machine* purpose flag on the TrueNAS side. Go to **Shares →
+    SMB Shares → Edit** on the `timemachine` share and set **Purpose = Time Machine Share**. Save,
+    restart SMB. Then re-run `tmutil setdestination` on the Mac.
+  </div>
+</details>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    "No password specified" from tmutil setdestination
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    `tmutil` doesn't read from your login Keychain — you must embed the password in the URL:
+    `smb://user:password@host/share`. URL-encode any special characters (see
+    [4.1](#part-4-destination)).
+  </div>
+</details>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    Backup stuck on "Preparing Backup..." forever
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    Usually Spotlight is indexing the source volume. On the Mac: `sudo mdutil -i on /` then wait a
+    few minutes. If it persists, `sudo tmutil stopbackup && sudo tmutil startbackup --auto`.
+  </div>
+</details>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    Backups are painfully slow
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    Almost always a network issue. Diagnose: 1. `system_profiler SPAirPortDataType` — if you see
+    *PHY Mode: 802.11n / Channel: 2GHz* you're on slow Wi-Fi. Switch to a 5/6 GHz SSID or plug in
+    Ethernet. 2. `dd if=/dev/zero of=/Volumes/timemachine/.t bs=1m count=200` — measures real write
+    speed. Under 5 MB/s on local Ethernet → check the NAS pool (HDD pools writing TM sparse bundles
+    are slow), check the Dell/NAS NIC speed, and check if SMB encryption is forced on the share. 3.
+    First backup is always slow because it's a full copy. Incrementals are minutes.
+  </div>
+</details>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    LaunchDaemon never fires
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    Check: `sudo launchctl list | grep tm-monthly` — middle column is exit code. `tail
+    /var/log/tm-monthly.log` shows stderr. Mac must be awake at the fire time; if asleep, launchd
+    skips the missed run unless you also set `<key>StartOnMount</key>` or related keys. Solution:
+    just run `tm-backup` manually if you missed a month.
+  </div>
+</details>
+
+<details class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-2">
+  <summary class="px-4 py-3 cursor-pointer text-tn-fg font-semibold text-sm hover:bg-tn-bg3 transition-colors">
+    Mount works in Finder but not from tmutil
+  </summary>
+  <div class="px-4 pb-4 pt-1 text-tn-sub text-sm">
+    Different credential storage: Finder uses the login Keychain, `tmutil` uses the System Keychain.
+    After running `tmutil setdestination` with the URL-embedded password once, the System Keychain
+    has the entry and everything just works thereafter.
+  </div>
+</details>
+
+<h2 id="teardown">Tearing it down</h2>
+
+If you want to remove this setup entirely:
+
+<CodeBlock title="Reverse everything" code={`# 1. Stop and remove the LaunchDaemon
+sudo launchctl unload /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+sudo rm /Library/LaunchDaemons/com.prometheus.tm-monthly.plist
+
+# 2. (Optional) restore Apple's hourly schedule
+
+sudo tmutil enable
+
+# 3. Remove the destination
+
+sudo tmutil removedestination <UUID-from-destinationinfo>
+
+# 4. Remove exclusions (per path)
+
+sudo tmutil removeexclusion -p ~/Code/somerepo/node_modules
+
+# 5. Unmount the share
+
+diskutil unmount /Volumes/timemachine
+
+# 6. Delete the dataset on TrueNAS (web UI) — destroys all backups`} />
+
+<Callout type="danger">
+  Step 6 is irreversible — the backups themselves live in the dataset's sparse bundle. Once the
+  dataset is deleted, the history is gone.
+</Callout>

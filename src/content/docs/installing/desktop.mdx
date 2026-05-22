@@ -1,0 +1,428 @@
+---
+title: Desktop & WM — SketchyBar, AeroSpace, OmniWM, dual profiles
+description: SketchyBar status bar, AeroSpace and OmniWM tiling window managers, and the dual-config setup that swaps gaps and workspace assignments between laptop and docked use.
+section: installing
+order: 4
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+This page covers the four layers that make up the desktop: **SketchyBar** (status bar), your choice of **OmniWM** or **AeroSpace** (window manager), and **multi-config profiles** for switching between the laptop screen and external monitors.
+
+<h2 id="sketchybar">SketchyBar</h2>
+
+Floating, notch-aware menu bar replacement. Two frosted-glass pills sit on either side of the MacBook notch.
+
+The bar is organised into four widget groups:
+
+- **SPACES** — AeroSpace workspaces
+- **MEDIA** — Now playing
+- **SYSTEM** — Battery · Volume · Wi-Fi
+- **AI** — Claude + Gemini usage
+
+<CodeBlock title="Setup" copy={`brew tap FelixKratz/formulae
+brew install sketchybar
+brew services start sketchybar
+curl -fsSL https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.28/sketchybar-app-font.ttf \\
+  -o ~/Library/Fonts/sketchybar-app-font.ttf
+ln -sf ~/dotfiles/sketchybar ~/.config/sketchybar
+sketchybar --reload`}
+  code={`brew tap FelixKratz/formulae
+brew install sketchybar
+brew services start sketchybar
+
+# App font (workspace icons)
+
+curl -fsSL https://github.com/kvndrsslr/sketchybar-app-font/releases/download/v2.0.28/sketchybar-app-font.ttf \\
+-o ~/Library/Fonts/sketchybar-app-font.ttf
+
+# Symlink + reload
+
+ln -sf ~/dotfiles/sketchybar ~/.config/sketchybar
+sketchybar --reload`} />
+
+Day-to-day controls:
+
+```bash
+sketchybar --reload                     # Reload config
+brew services restart sketchybar        # Restart service
+brew services list | grep sketchybar    # Check status
+```
+
+### Color Scheme
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Variable</th>
+        <th>Color</th>
+        <th>Use</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`BAR_COLOR`</td>
+        <td>`#1a1b26`</td>
+        <td>Bar / pill background</td>
+      </tr>
+      <tr>
+        <td>`ACCENT_COLOR`</td>
+        <td>`#7aa2f7`</td>
+        <td>Active space · Wi-Fi</td>
+      </tr>
+      <tr>
+        <td>`PURPLE`</td>
+        <td>`#bb9af7`</td>
+        <td>Calendar icon</td>
+      </tr>
+      <tr>
+        <td>`CYAN`</td>
+        <td>`#7dcfff`</td>
+        <td>Volume icon</td>
+      </tr>
+      <tr>
+        <td>`GREEN`</td>
+        <td>`#9ece6a`</td>
+        <td>Battery full · AI low</td>
+      </tr>
+      <tr>
+        <td>`YELLOW`</td>
+        <td>`#e0af68`</td>
+        <td>Battery mid · AI mid</td>
+      </tr>
+      <tr>
+        <td>`RED`</td>
+        <td>`#f7768e`</td>
+        <td>Battery low · AI high</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 id="omniwm">OmniWM</h2>
+
+Hyprland-style dwindle/BSP tiling window manager for macOS by [BarutSRB](https://github.com/BarutSRB). GUI-configured (no TOML) with a built-in Quake terminal. Peer alternative to AeroSpace — pick one at install time.
+
+<CodeBlock
+  title="Setup"
+  copy={`brew tap BarutSRB/tap
+brew install --cask omniwm
+~/dotfiles/omniwm/configure.sh`}
+  code={`brew tap BarutSRB/tap
+brew install --cask omniwm
+~/dotfiles/omniwm/configure.sh   # pre-seed sensible defaults`}
+/>
+
+### Default hotkeys
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <kbd>Option + 1–9</kbd>
+        </td>
+        <td>Switch to workspace</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Option + Shift + 1–9</kbd>
+        </td>
+        <td>Move window to workspace</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Option + ←/↓/↑/→</kbd>
+        </td>
+        <td>Focus window</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Option + Shift + ←/↓/↑/→</kbd>
+        </td>
+        <td>Move window</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Option + Shift + B</kbd>
+        </td>
+        <td>Balance sizes</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Option + Return</kbd>
+        </td>
+        <td>Toggle fullscreen</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Config flow — `omniwm/configure.sh`
+
+OmniWM stores settings under the `com.barut.OmniWM` defaults domain, so the config is binary plist rather than text. `configure.sh` wraps `defaults write` / `export` / `import` so the settings stay version-controlled.
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`./configure.sh`</td>
+        <td>Apply repo defaults (borders on, workspace bar off, focus-follows-mouse off)</td>
+      </tr>
+      <tr>
+        <td>`./configure.sh --export`</td>
+        <td>Save your current OmniWM settings into `omniwm/backup.plist` — commit this</td>
+      </tr>
+      <tr>
+        <td>`./configure.sh --import`</td>
+        <td>Restore settings from `backup.plist` on a new machine</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<Callout type="warn" title="Manual steps still required in the OmniWM GUI">
+  After running `configure.sh`: set default layout to **Dwindle (BSP)**, set inner/outer gaps to
+  **10**, and set the top gap to **40** on external monitors (**8** on the laptop) so SketchyBar has
+  room.
+</Callout>
+
+<Callout type="info" title="OmniWM vs AeroSpace">
+  Both ship in this repo. OmniWM is friendlier if you like GUI config and want a Hyprland-flavoured dwindle layout; AeroSpace wins if you prefer TOML, vim-style HJKL, and reproducible text configs. `install.sh` asks you to pick one and installs the matching `Brewfile.<wm>`.
+</Callout>
+
+<h2 id="aerospace">AeroSpace</h2>
+
+i3-inspired tiling window manager for macOS. Vim-style keybindings, workspace-based layout. Supports dual-monitor profiles via `aerospace-sync`.
+
+<CodeBlock
+  title="Setup"
+  copy={`brew tap nikitabobko/tap
+brew install --cask nikitabobko/tap/aerospace
+mkdir -p ~/.config/aerospace
+ln -sf ~/dotfiles/aerospace/aerospace.toml ~/.config/aerospace/aerospace.toml`}
+  code={`brew tap nikitabobko/tap
+brew install --cask nikitabobko/tap/aerospace
+mkdir -p ~/.config/aerospace
+ln -sf ~/dotfiles/aerospace/aerospace.toml ~/.config/aerospace/aerospace.toml`}
+/>
+
+### Navigation
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <kbd>Alt + H/J/K/L</kbd>
+        </td>
+        <td>Focus window left / down / up / right</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + H/J/K/L</kbd>
+        </td>
+        <td>Move window</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + T</kbd>
+        </td>
+        <td>Horizontal tiles (side-by-side)</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + F</kbd>
+        </td>
+        <td>Toggle floating / tiling</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + -</kbd>
+        </td>
+        <td>Resize smart –50</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + =</kbd>
+        </td>
+        <td>Resize smart +50</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Workspaces
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <kbd>Alt + 1–9</kbd>
+        </td>
+        <td>Switch to workspace</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + 1–9</kbd>
+        </td>
+        <td>Move window to workspace</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Tab</kbd>
+        </td>
+        <td>Previous workspace (back and forth)</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + Tab</kbd>
+        </td>
+        <td>Move workspace to next monitor</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Alt + D</kbd>
+        </td>
+        <td>Sync profile (laptop / docked auto-detect)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Service Mode
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <kbd>Alt + Shift + ;</kbd>
+        </td>
+        <td>Enter service mode</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Esc</kbd>
+        </td>
+        <td>Reload config + exit service mode</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>R</kbd>
+        </td>
+        <td>Flatten workspace tree (reset layout)</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>F</kbd>
+        </td>
+        <td>Toggle floating / tiling</td>
+      </tr>
+      <tr>
+        <td>
+          <kbd>Backspace</kbd>
+        </td>
+        <td>Close all windows but current</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<Callout type="info" title="Ghostty tabs">
+  Ghostty tabs are OS-level windows. AeroSpace floats post-startup Ghostty windows automatically so
+  new tabs don't break your layout. Use <kbd>⌘ D</kbd> / <kbd>⌘ ⇧ D</kbd> for splits inside a single
+  tile.
+</Callout>
+
+<h2 id="profiles">Multi-Config Profiles</h2>
+
+AeroSpace has no per-monitor gap support, so two separate config files handle the different setups. The `aerospace-sync` script auto-detects your monitor count and applies the right profile.
+
+<Callout type="warn">
+  In System Settings → Displays, drag the menu bar to your preferred external monitor so it is
+  always `main` when docked. This is required for workspace-to-monitor assignments to be consistent.
+</Callout>
+
+### Laptop profile — `aerospace/laptop.toml`
+
+- `outer.top` = **8**
+- Workspace assignment: none
+- Monitors: 1 (built-in)
+
+macOS manages the notch offset automatically. Minimal top gap keeps content flush to the bar.
+
+### Docked profile — `aerospace/docked.toml`
+
+- `outer.top` = **35**
+- Workspaces 1–5 → main monitor
+- Workspaces 6–9 → secondary monitor
+
+Top gap of 35px clears SketchyBar (height 36 + margin 10, bottom at y=46) on external monitors.
+
+### Three ways to switch
+
+1. **Terminal** — run `dock` or `undock` from Zsh or Fish. Both aliases call the same script.
+2. **Keybinding** — <kbd>Alt + D</kbd> from anywhere — no terminal needed. Bound directly in AeroSpace.
+3. **Auto-detect** — `aerospace-sync` counts connected monitors and picks the right profile every time.
+
+### How `aerospace-sync` works
+
+```bash
+# Counts monitors via aerospace list-monitors
+# 1 monitor   →  copies laptop.toml  →  outer.top = 8
+# 2+ monitors →  copies docked.toml  →  outer.top = 35, workspace assignments
+
+ln -sf ~/dotfiles/bin/aerospace-sync ~/.local/bin/aerospace-sync
+chmod +x ~/.local/bin/aerospace-sync
+```
+
+The script resolves the symlink target with `readlink` before writing so the symlink is never broken.
+
+### Shell aliases
+
+Both shells expose the same two aliases:
+
+```bash
+alias dock='aerospace-sync'
+alias undock='aerospace-sync'
+```
+
+## Where to go next
+
+- **[Terminal & shell](/installing/terminal)** — Ghostty, Starship, Zsh, Fish.
+- **[Apps & tools](/installing/apps)** — the rest of the CLI + GUI inventory.
+- **[Symlinks](/installing/symlinks)** — how each config above lands in `~/.config/`.

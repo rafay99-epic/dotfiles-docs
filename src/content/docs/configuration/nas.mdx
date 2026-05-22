@@ -1,0 +1,177 @@
+---
+title: NAS Workflow — mount, auto-sort Downloads, archive code, direct-save screenshots
+description: Everything that touches /Volumes/media — how it gets mounted, what auto-sorts onto it, how stale code projects get archived, and where screenshots land.
+section: configuration
+order: 3
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+Everything that touches the TrueNAS share at `/Volumes/media` — how it gets mounted, what auto-sorts onto it, how stale code projects get archived to it, and where screenshots land. For the Time Machine deep-dive, see [Backup](/configuration/backup).
+
+<h2 id="mount">Mounting the share</h2>
+
+The share `smb://<USER>@<NAS-IP>/media` is mounted at `/Volumes/media` by a hidden Finder Login Item. `install.sh` renders `nas/truenas-media.inetloc.template` with your real `NAS_HOST` / `NAS_USER` from `~/.config/dotfiles/local.env`, drops it under `~/Library/Application Support/dotfiles/`, and registers it as a Login Item. Credentials come from the macOS Keychain, saved on the first manual Finder mount.
+
+<CodeBlock
+  title="re-mount by hand (if Finder ever drops it)"
+  code={`osascript -e 'mount volume "smb://<USER>@<NAS-IP>/media"'`}
+/>
+
+<Callout type="warn" title="Why there's no launchd auto-mount">
+  We tried. Two real blockers: `/Volumes` is owned by `root:wheel` so a user-context process can't
+  `mkdir` the mountpoint, and `mount_smbfs` doesn't read passwords from the Keychain (fails with
+  *Authentication error 77*). Only Finder's privileged `autodiskmount` helper does both. So the
+  Finder Login Item stays the canonical auto-mount mechanism.
+</Callout>
+
+<h2 id="downloads-sort">Downloads auto-sort — `sort-downloads`</h2>
+
+A LaunchAgent watches `~/Downloads` via `WatchPaths` and fires `bin/sort-downloads` whenever a file appears. The script classifies each file by extension (or name, for `Screenshot *`) and routes it to the matching category folder on the NAS.
+
+<CodeBlock
+  title="category routing"
+  code={`screenshots   · PNG / JPEG named "Screenshot *" or "Screen Shot *"
+Pictures      · jpg jpeg png gif webp heic heif tiff bmp svg raw …
+PDFs          · pdf
+Documents     · doc docx xls xlsx ppt pptx odt txt md rtf csv epub …
+Installers    · dmg pkg iso mpkg
+Movies        · mp4 mov mkv webm avi m4v flv wmv
+Music         · mp3 m4a wav flac ogg aac aiff
+Archives      · zip tar gz tgz bz2 7z rar xz zst
+Other         · everything else`}
+/>
+
+Safety: bails cleanly if the NAS isn't mounted, skips partial downloads (`.crdownload`, `.part`, …), waits 30 s for in-flight files to settle, silently ignores macOS metadata (`.DS_Store`, `.localized`, AppleDouble shadows). Cross-volume copy uses `cp -Xp` into a `.partial-$$` temp file, then renames to final, then unlinks source — a NAS dropout mid-copy never strands a file half-way.
+
+<CodeBlock
+  title="manual usage"
+  copy={`sort-downloads -n     # dry-run, just print decisions
+sort-downloads -v     # verbose: log skip reasons
+sort-downloads        # one sweep (what launchd calls)
+tail -f ~/.sort-download/sort-downloads.log`}
+  code={`sort-downloads -n     # dry-run, just print decisions
+sort-downloads -v     # verbose: log skip reasons
+sort-downloads        # one sweep (what launchd calls)
+tail -f ~/.sort-download/sort-downloads.log`}
+/>
+
+<Callout type="info" title="Why screenshots aren't watched here">
+  macOS scopes SMB write access to the Aqua GUI session that performed the mount. Launchd-spawned
+  processes can *read* `/Volumes/media` but get `Operation not permitted` on every write attempt for
+  non-Downloads sources. Verified empirically. The pragmatic fix is to point your screenshot tool
+  directly at the share — see the next section.
+</Callout>
+
+<h2 id="screenshots">Screenshots direct to NAS</h2>
+
+Configure your screenshot tool ([Shottr](https://shottr.cc), the built-in <kbd>⌘⇧4</kbd>, CleanShot, whatever) to save directly to `/Volumes/media/screenshots/`. Bypasses the LaunchAgent permission problem entirely, and every capture is on the NAS the moment you press the shutter.
+
+<CodeBlock
+  title="macOS built-in screenshot tool — set save location"
+  copy={`defaults write com.apple.screencapture location /Volumes/media/screenshots/
+killall SystemUIServer`}
+  code={`defaults write com.apple.screencapture location /Volumes/media/screenshots/
+killall SystemUIServer`}
+/>
+
+For Shottr: _Preferences → General → Save to → /Volumes/media/screenshots/_. The folder must exist (one-time `mkdir -p /Volumes/media/screenshots` if it doesn't).
+
+<h2 id="archive-project">Code archive — `archive-project`</h2>
+
+Manual tool that recursively scans `~/Code/` for git repos and offers to move stale ones to `/Volumes/media/code/archived/`, preserving the original folder layout. Run when you want to free SSD space without losing finished work.
+
+### Decision logic
+
+A project is offered as a candidate only when **all three** of these are true:
+
+1. It's a regular git repo (`.git/` directory). Worktrees, submodules, and repos nested inside another repo are skipped.
+2. The working tree is fully clean — `git status --porcelain` prints nothing. Any uncommitted change — staged, unstaged, or untracked — means the project stays put, no matter how old.
+3. The last commit is older than `ARCHIVE_AFTER_MONTHS` months (default `1`; tweakable at the top of `bin/archive-project` or via `--months=N`).
+
+<CodeBlock
+  title="common runs"
+  copy={`archive-project              # interactive, asks Y/N/q per candidate
+archive-project -n           # dry-run (preview only)
+archive-project --months=3   # stricter: only 3+ months old
+archive-project -y           # yes to all candidates
+archive-project --keep-deps  # don't strip node_modules etc.
+archive-project --man        # open the man page
+archive-project -h           # short help`}
+  code={`archive-project              # interactive, asks Y/N/q per candidate
+archive-project -n           # dry-run (preview only)
+archive-project --months=3   # stricter: only 3+ months old
+archive-project -y           # yes to all candidates
+archive-project --keep-deps  # don't strip node_modules etc.
+archive-project --man        # open the man page
+archive-project -h           # short help`}
+/>
+
+### What gets stripped before the move
+
+By default the script blows away **universally regeneratable** build output anywhere in the project tree — before moving anything. Saves multiple GB of SMB transfer on RN / Flutter / Node monorepos. `--keep-deps` disables this.
+
+<CodeBlock title="STRIP_DIRS (depth-agnostic, matched by name)" code={`# JS / Node
+node_modules .next .nuxt .svelte-kit .astro .turbo .vite .parcel-cache .cache
+
+# iOS / Xcode / CocoaPods
+
+Pods DerivedData
+
+# Android / Gradle (RN + Flutter both use this)
+
+.gradle
+
+# React Native / Expo
+
+.expo .expo-shared
+
+# Flutter / Dart
+
+.dart_tool
+
+# Python
+
+**pycache** .pytest_cache .mypy_cache .ruff_cache`} />
+
+Deliberately _left alone_: `build/`, `dist/`, `out/`, `target/`, `venv/` — their names are too generic to delete safely by default. Run `clean-node-modules` or strip them by hand first if you want them gone too.
+
+### Atomic move semantics
+
+The "move" is **copy-then-remove**, never `mv`:
+
+1. `cp -RXp src dst` — recursive, no extended attributes (so SMB doesn't choke on `com.apple.provenance` / `com.apple.quarantine`), preserves mode + mtime.
+2. If the copy completes end-to-end, the SSD source is removed with `rm -rf`.
+3. If the copy fails, the partial destination is wiped and the SSD source is kept for the next try.
+
+A NAS dropout or full-disk error mid-move _cannot_ strand you with half a project on each side.
+
+### Where to tweak
+
+<CodeBlock
+  title="bin/archive-project — config block at the top"
+  code={`ARCHIVE_AFTER_MONTHS=1
+CODE_DIR="$HOME/Code"
+ARCHIVE_DIR="/Volumes/media/code/archived"
+NAS_MOUNT="/Volumes/media"
+LOG="$HOME/.archive-project/archive.log"`}
+/>
+
+<h2 id="time-machine">Time Machine to TrueNAS</h2>
+
+Monthly Time Machine backups to a separate SMB share (`smb://<USER>@<NAS-IP>/timemachine`) are managed by a root LaunchDaemon, not the user-scoped tools on this page. The full setup — share creation on TrueNAS, replacing the hourly schedule, helper commands (`tm-status`, `tm-backup`), exclusion rules — lives on the dedicated [Backup page](/configuration/backup).
+
+<h2 id="cheatsheet">Cheat sheet</h2>
+
+<CodeBlock title="at a glance" code={`cd /Volumes/media                                # jump in (also: alias \`media\`)
+open /Volumes/media                              # open in Finder
+
+sort-downloads -n # preview Downloads auto-sort
+archive-project -n # preview code archive candidates
+archive-project --months=6 # stricter one-off threshold
+
+tail -f ~/.sort-download/sort-downloads.log # auto-sort activity
+tail -f ~/.archive-project/archive.log # archive history
+
+osascript -e 'mount volume "smb://&lt;USER&gt;@&lt;NAS-IP&gt;/media"' # re-mount by hand`} />

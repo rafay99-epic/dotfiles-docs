@@ -1,0 +1,313 @@
+---
+title: Customize
+description: Theme tokens, per-tool customization knobs, and recipes for adding aliases, functions, and brew packages.
+section: configuration
+order: 2
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+Everything here is plain text in this repo. Adding your own aliases, functions, package installs, or directory jumps is a one-line edit and a shell reload.
+
+<h2 id="local-config">Your local config</h2>
+
+Everything machine-specific — your NAS IP, NAS username, git identity, code directory, which optional features you want — lives in **one file outside the repo**: `~/.config/dotfiles/local.env`. It's mode `0600`, gitignored, and written by the wizard on first install. Every script (and every install module) sources it at runtime via `bin/lib/dotfiles-config.sh`.
+
+<Callout type="warn">
+  **The wizard does not re-prompt automatically.** If you run `./install.sh` again, the existing
+  `local.env` is loaded silently and the wizard is skipped. To change a value, either edit the file
+  by hand or pass `--reconfigure` to force the wizard to re-ask every question. See [Reconfigure
+  later](/questions/reconfigure).
+</Callout>
+
+### All supported keys
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Key</th>
+        <th>Default</th>
+        <th>Effect</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`CODE_DIR`</td>
+        <td>`$HOME/Code`</td>
+        <td>Where `archive-project` scans for repos and the `dev` alias jumps to</td>
+      </tr>
+      <tr>
+        <td>`GIT_USER_NAME` / `GIT_USER_EMAIL`</td>
+        <td>empty</td>
+        <td>
+          Written to `~/.gitconfig.local`, picked up by the committed `.gitconfig`'s `[include]`
+        </td>
+      </tr>
+      <tr>
+        <td>`HAS_NAS`</td>
+        <td>`false`</td>
+        <td>
+          Master switch. `false` → no `.inetloc`, no sort-downloads, no archive-project, no Time
+          Machine to NAS
+        </td>
+      </tr>
+      <tr>
+        <td>`NAS_HOST`</td>
+        <td>empty</td>
+        <td>
+          IP or hostname. Substituted into `.inetloc` + used by the `tmutil setdestination` URL
+        </td>
+      </tr>
+      <tr>
+        <td>`NAS_USER`</td>
+        <td>empty</td>
+        <td>Your account on the NAS — appears in SMB URLs</td>
+      </tr>
+      <tr>
+        <td>`NAS_SHARE_MEDIA`</td>
+        <td>`media`</td>
+        <td>Share name for general file storage</td>
+      </tr>
+      <tr>
+        <td>`NAS_MOUNT_MEDIA`</td>
+        <td>`/Volumes/media`</td>
+        <td>Where it mounts on this Mac</td>
+      </tr>
+      <tr>
+        <td>`HAS_TIMEMACHINE_NAS`</td>
+        <td>`false`</td>
+        <td>Install the monthly Time Machine LaunchDaemon + helper scripts</td>
+      </tr>
+      <tr>
+        <td>`NAS_SHARE_TM`</td>
+        <td>`timemachine`</td>
+        <td>Separate share for Time Machine (needs exclusive use)</td>
+      </tr>
+      <tr>
+        <td>`TM_SCHEDULE_MONTHLY`</td>
+        <td>`true`</td>
+        <td>Replace Apple's hourly schedule with 1st-of-month-at-03:00</td>
+      </tr>
+      <tr>
+        <td>`ENABLE_SORT_DOWNLOADS`</td>
+        <td>`false`</td>
+        <td>Install `bin/sort-downloads`</td>
+      </tr>
+      <tr>
+        <td>`SORT_DOWNLOADS_BACKGROUND`</td>
+        <td>`true`</td>
+        <td>Run it via LaunchAgent (vs. manual `sort-downloads` only)</td>
+      </tr>
+      <tr>
+        <td>`ENABLE_ARCHIVE_PROJECT`</td>
+        <td>`false`</td>
+        <td>Install `bin/archive-project` + its man page</td>
+      </tr>
+      <tr>
+        <td>`ARCHIVE_AFTER_MONTHS`</td>
+        <td>`1`</td>
+        <td>Default threshold for "old enough to archive"</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Change a value
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
+  <CodeBlock
+    title="Re-prompt every question"
+    copy="./install.sh --reconfigure"
+    code={`./install.sh --reconfigure
+  `}
+  />
+  <CodeBlock
+    title="Edit by hand"
+    copy="$EDITOR ~/.config/dotfiles/local.env"
+    code={`$EDITOR ~/.config/dotfiles/local.env
+  `}
+  />
+</div>
+
+Both work. The wizard validates inputs (positive integers for thresholds, y/n for booleans) and re-renders the `.inetloc` Login Item if NAS settings changed. Hand-editing is faster for single-value changes; just run `./install.sh --only=symlinks,launchd` afterward if you flipped a feature on/off so the gated modules pick up the change.
+
+<h2 id="reference">Reference</h2>
+
+### Where things live
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>You want to add…</th><th>Edit this file</th></tr></thead>
+    <tbody>
+      <tr><td>A zsh alias</td><td>`zsh/.zshrc`</td></tr>
+      <tr><td>A fish alias or one-liner</td><td>`fish/config.fish`</td></tr>
+      <tr><td>A fish function (takes args)</td><td>`fish/functions/<name>.fish` + entry in `install.sh`</td></tr>
+      <tr><td>A standalone script</td><td>`bin/<name>` + entry in `install.sh` (linked into `~/.local/bin`)</td></tr>
+      <tr><td>A Homebrew package</td><td>`Brewfile` (or `Brewfile.aerospace` / `Brewfile.omniwm` for WM-only)</td></tr>
+      <tr><td>A starship prompt module</td><td>`starship/starship.toml`</td></tr>
+      <tr><td>A ghostty keybinding</td><td>`ghostty/config`</td></tr>
+      <tr><td>An aerospace shortcut</td><td>`aerospace/laptop.toml` and `aerospace/docked.toml` (keep both in sync)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+### zoxide (smart cd) cheat-sheet
+
+`cd` is rebound to zoxide. The database builds automatically as you navigate — no manual config. After visiting a directory once, you can jump there by any unique substring of its path.
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>`cd /full/path`</td><td>Works exactly like the builtin — full paths are honoured first</td></tr>
+      <tr><td>`cd lumo`</td><td>Fuzzy jump to the highest-scored dir whose path contains "lumo"</td></tr>
+      <tr><td>`cd code lumo`</td><td>Multiple substrings — matches paths containing both</td></tr>
+      <tr><td>`cdi`</td><td>Interactive fzf picker over your frecency list</td></tr>
+      <tr><td>`cd -`</td><td>Previous directory (passes through to builtin)</td></tr>
+      <tr><td>`zoxide query foo`</td><td>Show the path `cd foo` would jump to (no cd)</td></tr>
+      <tr><td>`zoxide remove <path>`</td><td>Forget a directory — useful after deleting/moving it</td></tr>
+    </tbody>
+  </table>
+</div>
+
+If you'd rather keep the builtin `cd` and use a separate command, remove `--cmd cd` from the `zoxide init` lines in `zsh/.zshrc` and `fish/config.fish`; zoxide then exposes `z` and `zi` instead.
+
+<h2 id="recipes">Recipes</h2>
+
+Step-by-step examples. Jump to: [alias](#recipe-alias) · [function](#recipe-function) · [brew package](#recipe-brew) · [reload](#recipe-reload).
+
+<h3 id="recipe-alias">Add a simple alias</h3>
+
+Aliases are textual substitutions — they don't take arguments. Use them for fixed-shape commands. For anything that needs an arg, use a function (next recipe).
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
+  <CodeBlock
+    title="zsh — zsh/.zshrc"
+    copy={'alias serve="python3 -m http.server"'}
+    code={`alias serve="python3 -m http.server"
+  `}
+  />
+  <CodeBlock
+    title="fish — fish/config.fish"
+    copy={'alias serve="python3 -m http.server"'}
+    code={`alias serve="python3 -m http.server"
+  `}
+  />
+</div>
+
+<h3 id="recipe-function">Add a function (takes arguments)</h3>
+
+When the alias needs to receive a port number, a path, or any user input, write a function instead. `dev` and `killport` in this repo are functions for exactly this reason.
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
+  <CodeBlock
+    title="zsh — append to zsh/.zshrc"
+    copy={'mkcd() {\n  mkdir -p "$1" && cd "$1"\n}'}
+    code={`{\`mkcd() {
+  mkdir -p "$1" && cd "$1"
+}\`}
+  `}
+  />
+  <CodeBlock
+    title="fish — new file fish/functions/mkcd.fish"
+    copy={'function mkcd --description "mkdir + cd"\n    mkdir -p $argv[1]; and cd $argv[1]\nend'}
+    code={`{\`function mkcd --description "mkdir + cd"
+    mkdir -p $argv[1]; and cd $argv[1]
+end\`}
+  `}
+  />
+</div>
+
+For the fish version, also add a symlink line to `install.sh` so a fresh machine picks it up — copy the pattern next to the existing `killport.fish` entry.
+
+<h3 id="recipe-brew">Add a Homebrew package</h3>
+
+One line in the Brewfile — `install.sh` runs `brew bundle` against it so a fresh machine installs it automatically.
+
+<CodeBlock
+  title="Brewfile"
+  copy={'brew "ripgrep"      # ultra-fast grep\nbrew "fd"           # ultra-fast find'}
+  code={`{\`brew "ripgrep"      # ultra-fast grep
+brew "fd"           # ultra-fast find\`}`}
+/>
+
+<h3 id="recipe-reload">Reload after edits</h3>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-4 my-4">
+  <CodeBlock
+    title="zsh"
+    copy="source ~/.zshrc"
+    code={`source ~/.zshrc
+  `}
+  />
+  <CodeBlock
+    title="fish"
+    copy="exec fish"
+    code={`exec fish
+  `}
+  />
+  <CodeBlock
+    title="brew packages"
+    copy="brew bundle --file=Brewfile"
+    code={`brew bundle --file=Brewfile
+  `}
+  />
+</div>
+
+Fish functions placed under `~/.config/fish/functions/` are autoloaded on next invocation — no reload needed for those.
+
+<h2 id="commands">Useful Commands</h2>
+
+### SketchyBar
+
+<div class="flex flex-col gap-2 my-4">
+  <CodeBlock
+    title="Reload"
+    copy="sketchybar --reload"
+    code={`sketchybar --reload
+  `}
+  />
+  <CodeBlock
+    title="Restart"
+    copy="brew services restart sketchybar"
+    code={`brew services restart sketchybar
+  `}
+  />
+  <CodeBlock
+    title="Stop"
+    copy="brew services stop sketchybar"
+    code={`brew services stop sketchybar
+  `}
+  />
+</div>
+
+### AeroSpace
+
+<div class="flex flex-col gap-2 my-4">
+  <CodeBlock
+    title="Reload config"
+    copy="aerospace reload-config"
+    code={`aerospace reload-config
+  `}
+  />
+  <CodeBlock
+    title="Sync profile"
+    copy="dock"
+    code={`dock   # or undock
+  `}
+  />
+  <CodeBlock
+    title="List windows"
+    copy="aerospace list-windows --all"
+    code={`aerospace list-windows --all
+  `}
+  />
+</div>
+
+## Where to go next
+
+- **[Configuration overview](/configuration)** — every key in `local.env` and how install modules read it.
+- **[Maintenance](/configuration/maintenance)** — `bin/update`, `clean-node-modules`, `bigfiles`.
+- **[NAS workflow](/configuration/nas)** · **[Backup](/configuration/backup)** · **[macOS tweaks](/configuration/macos)**.

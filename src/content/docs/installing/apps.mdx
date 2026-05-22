@@ -1,0 +1,232 @@
+---
+title: Apps & CLI tools installed
+description: Every app and CLI tool installed by install.sh, grouped by category.
+section: installing
+order: 2
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+Every tool used across the Zsh and Fish shell configs. All installable via Homebrew.
+
+<CodeBlock
+  title="Install everything at once"
+  copy={`brew install starship fastfetch bat eza fzf thefuck rbenv nvm fnm fish lsd atuin zoxide git-delta jq scrcpy openjdk@17 zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search
+git clone --depth=1 https://github.com/Aloxaf/fzf-tab ~/.local/share/zsh/fzf-tab
+brew install --cask flutter
+npm install -g @anthropic-ai/claude-code`}
+  code={`brew install starship fastfetch bat eza fzf thefuck rbenv nvm fnm fish lsd \\
+   atuin zoxide git-delta jq scrcpy openjdk@17 \\
+   zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search
+# fzf-tab has no brew formula — git-clone it
+git clone --depth=1 https://github.com/Aloxaf/fzf-tab ~/.local/share/zsh/fzf-tab
+brew install --cask flutter
+# Claude Code (cc alias)
+npm install -g @anthropic-ai/claude-code`}
+/>
+
+### CLI Tools
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>Purpose</th>
+        <th>Install</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`starship`</td>
+        <td>Cross-shell prompt (Zsh and Fish)</td>
+        <td>`brew install starship`</td>
+      </tr>
+      <tr>
+        <td>`fastfetch`</td>
+        <td>System info banner (run manually; not auto-loaded)</td>
+        <td>`brew install fastfetch`</td>
+      </tr>
+      <tr>
+        <td>`bat`</td>
+        <td>Syntax-highlighted `cat` replacement</td>
+        <td>`brew install bat`</td>
+      </tr>
+      <tr>
+        <td>`eza`</td>
+        <td>Modern `ls` — Tokyo Night palette, git column, icons</td>
+        <td>`brew install eza`</td>
+      </tr>
+      <tr>
+        <td>`lsd`</td>
+        <td>Alternative ls (kept available; primary is eza)</td>
+        <td>`brew install lsd`</td>
+      </tr>
+      <tr>
+        <td>`fzf`</td>
+        <td>
+          Fuzzy finder — <kbd>Ctrl+T</kbd> files, <kbd>Alt+C</kbd> dirs (history goes through Atuin)
+        </td>
+        <td>`brew install fzf`</td>
+      </tr>
+      <tr>
+        <td>`atuin`</td>
+        <td>
+          SQLite-backed history TUI (<kbd>Ctrl+R</kbd>), local-only
+        </td>
+        <td>`brew install atuin`</td>
+      </tr>
+      <tr>
+        <td>`zoxide`</td>
+        <td>Smart `cd` — frecency-based jumps</td>
+        <td>`brew install zoxide`</td>
+      </tr>
+      <tr>
+        <td>`git-delta`</td>
+        <td>Pretty git diffs (used by `.gitconfig`)</td>
+        <td>`brew install git-delta`</td>
+      </tr>
+      <tr>
+        <td>`jq`</td>
+        <td>JSON processor</td>
+        <td>`brew install jq`</td>
+      </tr>
+      <tr>
+        <td>`thefuck`</td>
+        <td>Corrects previous mistyped command</td>
+        <td>`brew install thefuck`</td>
+      </tr>
+      <tr>
+        <td>`scrcpy`</td>
+        <td>Android screen mirror / recording</td>
+        <td>`brew install scrcpy`</td>
+      </tr>
+      <tr>
+        <td>`fish`</td>
+        <td>Friendly interactive shell</td>
+        <td>`brew install fish`</td>
+      </tr>
+      <tr>
+        <td colspan="3">
+          <strong>Zsh plugins (fish-like input experience)</strong>
+        </td>
+      </tr>
+      <tr>
+        <td>`zsh-autosuggestions`</td>
+        <td>
+          Greyed inline suggestions — <kbd>→</kbd> or <kbd>Ctrl+F</kbd> to accept
+        </td>
+        <td>`brew install zsh-autosuggestions`</td>
+      </tr>
+      <tr>
+        <td>`zsh-syntax-highlighting`</td>
+        <td>Valid commands green, invalid red, strings yellow</td>
+        <td>`brew install zsh-syntax-highlighting`</td>
+      </tr>
+      <tr>
+        <td>`zsh-history-substring-search`</td>
+        <td>
+          <kbd>Ctrl+↑</kbd>/<kbd>Ctrl+↓</kbd> walks matching history
+        </td>
+        <td>`brew install zsh-history-substring-search`</td>
+      </tr>
+      <tr>
+        <td>`fzf-tab`</td>
+        <td>
+          <kbd>Tab</kbd> opens fzf picker with bat/eza previews (git clone, no formula)
+        </td>
+        <td>`git clone fzf-tab`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Runtime Managers
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>Purpose</th>
+        <th>Install</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`rbenv`</td>
+        <td>Ruby version manager</td>
+        <td>`brew install rbenv`</td>
+      </tr>
+      <tr>
+        <td>`nvm`</td>
+        <td>Node version manager (Zsh)</td>
+        <td>`brew install nvm`</td>
+      </tr>
+      <tr>
+        <td>`fnm`</td>
+        <td>Fast Node manager (Fish — fish-native)</td>
+        <td>`brew install fnm`</td>
+      </tr>
+      <tr>
+        <td>`bun`</td>
+        <td>Fast JavaScript runtime and package manager</td>
+        <td>`brew install bun`</td>
+      </tr>
+      <tr>
+        <td>`openjdk@17`</td>
+        <td>Java 17 (required for Flutter / Android builds)</td>
+        <td>`brew install openjdk@17`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### GUI Apps
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>App</th>
+        <th>Purpose</th>
+        <th>Install</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`flutter`</td>
+        <td>Flutter SDK — cross-platform mobile / desktop</td>
+        <td>`brew install --cask flutter`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Manually Installed
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tool</th>
+        <th>How to install</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`claude (cc)`</td>
+        <td>`npm install -g @anthropic-ai/claude-code`</td>
+      </tr>
+      <tr>
+        <td>`nvm.fish`</td>
+        <td>`fisher install jorgebucaran/nvm.fish`</td>
+      </tr>
+      <tr>
+        <td>`kiro`</td>
+        <td>AI IDE — install from `kiro.dev`</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

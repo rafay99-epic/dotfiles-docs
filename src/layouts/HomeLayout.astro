@@ -9,7 +9,7 @@ import { Icon } from 'astro-icon/components';
 
 interface Props {
   title: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 const { title, description } = Astro.props;

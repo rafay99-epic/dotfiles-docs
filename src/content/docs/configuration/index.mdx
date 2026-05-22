@@ -8,12 +8,14 @@ order: 1
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-This section is the **runtime config layer** of the dotfiles. After the [installation](/installation) lands the files on disk and the [wizard](/questions) writes your answers, *everything else* — sort-downloads, archive-project, Time Machine schedule, the SMB share auto-mount, your git identity — reads from one file: `~/.config/dotfiles/local.env`.
+This section is the **runtime config layer** of the dotfiles. After the [installation](/installation) lands the files on disk and the [wizard](/questions) writes your answers, _everything else_ — sort-downloads, archive-project, Time Machine schedule, the SMB share auto-mount, your git identity — reads from one file: `~/.config/dotfiles/local.env`.
 
-For the inventory of *what* gets installed in the first place, see [Installing](/installing).
+For the inventory of _what_ gets installed in the first place, see [Installing](/installing).
 
 <Callout type="warn" title="The wizard doesn't auto-update on subsequent installs">
-  Once <code>local.env</code> exists, re-running <code>./install.sh</code> loads it silently. To change a value, either edit the file by hand or pass <code>--reconfigure</code> to force the wizard. See <a href="/questions/reconfigure">Reconfigure later</a>.
+  Once `local.env` exists, re-running `./install.sh` loads it silently. To change a value, either
+  edit the file by hand or pass `--reconfigure` to force the wizard. See{' '}
+  <a href="/questions/reconfigure">Reconfigure later</a>.
 </Callout>
 
 ## All supported keys
@@ -23,77 +25,88 @@ Every key supported by `local.env`. Defaults kick in for anything not set — so
 <div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
   <table>
     <thead>
-      <tr><th>Key</th><th>Default</th><th>Effect</th></tr>
+      <tr>
+        <th>Key</th>
+        <th>Default</th>
+        <th>Effect</th>
+      </tr>
     </thead>
     <tbody>
       <tr>
-        <td><code>CODE_DIR</code></td>
-        <td><code>$HOME/Code</code></td>
-        <td>Where <code>archive-project</code> scans for repos; the <code>dev</code> alias jumps here.</td>
+        <td>`CODE_DIR`</td>
+        <td>`$HOME/Code`</td>
+        <td>Where `archive-project` scans for repos; the `dev` alias jumps here.</td>
       </tr>
       <tr>
-        <td><code>GIT_USER_NAME</code> / <code>GIT_USER_EMAIL</code></td>
+        <td>`GIT_USER_NAME` / `GIT_USER_EMAIL`</td>
         <td>empty</td>
-        <td>Written to <code>~/.gitconfig.local</code>, picked up by the committed <code>.gitconfig</code>'s <code>[include]</code>.</td>
+        <td>
+          Written to `~/.gitconfig.local`, picked up by the committed `.gitconfig`'s `[include]`.
+        </td>
       </tr>
       <tr>
-        <td><code>HAS_NAS</code></td>
-        <td><code>false</code></td>
-        <td>Master switch. <code>false</code> = no <code>.inetloc</code> auto-mount, no <code>media</code> alias, no NAS-dependent pre-flights.</td>
+        <td>`HAS_NAS`</td>
+        <td>`false`</td>
+        <td>
+          Master switch. `false` = no `.inetloc` auto-mount, no `media` alias, no NAS-dependent
+          pre-flights.
+        </td>
       </tr>
       <tr>
-        <td><code>NAS_HOST</code></td>
+        <td>`NAS_HOST`</td>
         <td>empty</td>
-        <td>IP or hostname. Substituted into <code>nas/truenas-media.inetloc.template</code> at install time.</td>
+        <td>
+          IP or hostname. Substituted into `nas/truenas-media.inetloc.template` at install time.
+        </td>
       </tr>
       <tr>
-        <td><code>NAS_USER</code></td>
+        <td>`NAS_USER`</td>
         <td>empty</td>
         <td>Your account on the NAS — appears in SMB URLs.</td>
       </tr>
       <tr>
-        <td><code>NAS_SHARE_MEDIA</code></td>
-        <td><code>media</code></td>
+        <td>`NAS_SHARE_MEDIA`</td>
+        <td>`media`</td>
         <td>Share name for general file storage.</td>
       </tr>
       <tr>
-        <td><code>NAS_MOUNT_MEDIA</code></td>
-        <td><code>/Volumes/media</code></td>
+        <td>`NAS_MOUNT_MEDIA`</td>
+        <td>`/Volumes/media`</td>
         <td>Where it mounts on this Mac.</td>
       </tr>
       <tr>
-        <td><code>HAS_TIMEMACHINE_NAS</code></td>
-        <td><code>false</code></td>
+        <td>`HAS_TIMEMACHINE_NAS`</td>
+        <td>`false`</td>
         <td>Install the monthly Time Machine LaunchDaemon + helpers.</td>
       </tr>
       <tr>
-        <td><code>NAS_SHARE_TM</code></td>
-        <td><code>timemachine</code></td>
+        <td>`NAS_SHARE_TM`</td>
+        <td>`timemachine`</td>
         <td>Separate share for Time Machine (needs exclusive use).</td>
       </tr>
       <tr>
-        <td><code>TM_SCHEDULE_MONTHLY</code></td>
-        <td><code>true</code></td>
+        <td>`TM_SCHEDULE_MONTHLY`</td>
+        <td>`true`</td>
         <td>Replace Apple's hourly schedule with 1st-of-month-at-03:00.</td>
       </tr>
       <tr>
-        <td><code>ENABLE_SORT_DOWNLOADS</code></td>
-        <td><code>false</code></td>
-        <td>Install <code>bin/sort-downloads</code>.</td>
+        <td>`ENABLE_SORT_DOWNLOADS`</td>
+        <td>`false`</td>
+        <td>Install `bin/sort-downloads`.</td>
       </tr>
       <tr>
-        <td><code>SORT_DOWNLOADS_BACKGROUND</code></td>
-        <td><code>true</code></td>
-        <td>Run via LaunchAgent (vs. manual <code>sort-downloads</code> only).</td>
+        <td>`SORT_DOWNLOADS_BACKGROUND`</td>
+        <td>`true`</td>
+        <td>Run via LaunchAgent (vs. manual `sort-downloads` only).</td>
       </tr>
       <tr>
-        <td><code>ENABLE_ARCHIVE_PROJECT</code></td>
-        <td><code>false</code></td>
-        <td>Install <code>bin/archive-project</code> + its man page.</td>
+        <td>`ENABLE_ARCHIVE_PROJECT`</td>
+        <td>`false`</td>
+        <td>Install `bin/archive-project` + its man page.</td>
       </tr>
       <tr>
-        <td><code>ARCHIVE_AFTER_MONTHS</code></td>
-        <td><code>1</code></td>
+        <td>`ARCHIVE_AFTER_MONTHS`</td>
+        <td>`1`</td>
         <td>Default "old enough to archive" threshold (months).</td>
       </tr>
     </tbody>
@@ -105,19 +118,23 @@ Every key supported by `local.env`. Defaults kick in for anything not set — so
 Two paths, both supported:
 
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
-  <CodeBlock title="Wizard — re-prompts every question" copy="./install.sh --reconfigure">
-./install.sh --reconfigure
-  </CodeBlock>
-  <CodeBlock title="By hand — surgical edit" copy="$EDITOR ~/.config/dotfiles/local.env">
-$EDITOR ~/.config/dotfiles/local.env
-  </CodeBlock>
+  <CodeBlock
+    title="Wizard — re-prompts every question"
+    copy="./install.sh --reconfigure"
+    code={`./install.sh --reconfigure
+  `}
+  />
+  <CodeBlock
+    title="By hand — surgical edit"
+    copy="$EDITOR ~/.config/dotfiles/local.env"
+    code={`$EDITOR ~/.config/dotfiles/local.env
+  `}
+  />
 </div>
 
 If you flipped a feature on or off (e.g., switched `ENABLE_SORT_DOWNLOADS` from `false` to `true`), follow up with:
 
-<CodeBlock title="Re-run the gated install modules">
-./install.sh --only=symlinks,launchd
-</CodeBlock>
+<CodeBlock title="Re-run the gated install modules" code={`./install.sh --only=symlinks,launchd`} />
 
 That's because `60-symlinks.sh` is what creates the `~/.local/bin/sort-downloads` symlink and `70-launchd.sh` is what installs the LaunchAgent — both gated on `ENABLE_SORT_DOWNLOADS`. The wizard updates `local.env` but doesn't re-fire the install modules.
 

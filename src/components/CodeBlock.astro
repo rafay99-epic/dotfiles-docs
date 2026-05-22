@@ -1,26 +1,50 @@
 ---
-// CodeBlock.astro — a code block with header (label + copy button) and body.
+// CodeBlock.astro — a code block with header (label + copy button) and a
+// Shiki-highlighted body.
 //
-// Usage from MDX:
-//   <CodeBlock title="Quick install" copy="curl -fsSL https://… | bash">
-//   curl -fsSL https://dotfiles.rafay99.com/install.sh | bash
-//   </CodeBlock>
+// Usage (preferred — prop form, no MDX parsing of the body):
+//   <CodeBlock title="Quick install" lang="bash" code={`brew install starship`} />
 //
-// `copy` is what lands in the clipboard when the user clicks Copy. If omitted,
-// the rendered text content is used.
+// Legacy slot form still works for plain text that needs no highlighting:
+//   <CodeBlock title="Output">…</CodeBlock>
+//
+// `copy` overrides clipboard text; falls back to `code` (or slot text).
+// `lang` defaults to `bash` — set it for json/yaml/toml/javascript bodies.
+
+import { Code } from 'astro:components';
+import type { BuiltinLanguage } from 'shiki';
 
 interface Props {
   title?: string;
   copy?: string;
+  code?: string;
+  /** Shiki built-in language id (bash, json, yaml, toml, fish, plist,
+   *  javascript, …). See https://shiki.style/languages */
+  lang?: BuiltinLanguage;
 }
 
-const { title = 'bash', copy } = Astro.props;
+const { title = 'bash', copy, code, lang = 'bash' } = Astro.props;
+const clipboardText = copy ?? code;
 ---
 
 <div class="code-block-wrap">
   <div class="code-header">
     <span class="text-tn-sub text-xs">{title}</span>
-    {copy && <button class="copy-btn" data-code={copy}>Copy</button>}
+    {
+      clipboardText && (
+        <button class="copy-btn" data-code={clipboardText}>
+          Copy
+        </button>
+      )
+    }
   </div>
-  <pre class="code-body"><slot /></pre>
+  {
+    code !== undefined ? (
+      <Code code={code} lang={lang} theme="tokyo-night" wrap={false} />
+    ) : (
+      <pre class="code-body">
+        <slot />
+      </pre>
+    )
+  }
 </div>

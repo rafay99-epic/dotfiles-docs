@@ -1,0 +1,224 @@
+---
+title: macOS Tweaks — defaults write invocations applied by install.sh
+description: System preferences (Dock, Finder, screenshots, telemetry, …) applied by install.sh via defaults write, plus the manual GUI tweaks Apple won't let you script.
+section: configuration
+order: 5
+---
+
+import Callout from '../../../components/Callout.astro';
+import CodeBlock from '../../../components/CodeBlock.astro';
+
+The install script can apply system preferences via `defaults write` so you don't have to click through System Settings. These are split into **required** (always applied) and **optional** (prompted individually).
+
+## Required (always applied)
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tweak</th>
+        <th>What it does</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`Auto-hide menu bar`</td>
+        <td>Hides the native macOS menu bar so it only appears on hover</td>
+        <td>SketchyBar replaces it — having both visible wastes screen space</td>
+      </tr>
+      <tr>
+        <td>`AeroSpace at login`</td>
+        <td>Adds AeroSpace.app to your login items so it launches at boot</td>
+        <td>Tiling WM needs to be running for keybindings and workspace management</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Optional (prompted individually)
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tweak</th>
+        <th>What it does</th>
+        <th>Command</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`Dock: no auto-hide delay`</td>
+        <td>
+          Removes the default delay when showing/hiding the Dock — it appears and disappears
+          instantly
+        </td>
+        <td>`defaults write com.apple.dock autohide-delay -float 0`</td>
+      </tr>
+      <tr>
+        <td>`Finder: path bar`</td>
+        <td>Shows the full directory path at the bottom of every Finder window</td>
+        <td>`defaults write com.apple.finder ShowPathbar -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Finder: status bar`</td>
+        <td>Shows item count and available disk space at the bottom of Finder</td>
+        <td>`defaults write com.apple.finder ShowStatusBar -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Finder: show hidden files`</td>
+        <td>Makes dotfiles and hidden folders (like `.config`) visible in Finder</td>
+        <td>`defaults write com.apple.finder AppleShowAllFiles -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Finder: full POSIX path`</td>
+        <td>Shows the absolute path (e.g. `/Users/you/dotfiles`) in the Finder title bar</td>
+        <td>`defaults write com.apple.finder _FXShowPosixPathInTitle -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Finder: list view`</td>
+        <td>
+          Sets the default Finder view to list layout instead of icons — easier to scan file details
+        </td>
+        <td>`defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"`</td>
+      </tr>
+      <tr>
+        <td>`Finder: open to home`</td>
+        <td>New Finder windows open to your home folder (`~`) instead of Recents</td>
+        <td>`defaults write com.apple.finder NewWindowTarget -string "PfHm"`</td>
+      </tr>
+      <tr>
+        <td>`Trackpad: tap to click`</td>
+        <td>Registers a light tap on the trackpad as a click — no need to press down</td>
+        <td>
+          `defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true`
+        </td>
+      </tr>
+      <tr>
+        <td>`Screenshots: PNG format`</td>
+        <td>
+          Saves screenshots as lossless PNG instead of the default (which may vary by macOS version)
+        </td>
+        <td>`defaults write com.apple.screencapture type -string png`</td>
+      </tr>
+      <tr>
+        <td>`Screenshots: no shadow`</td>
+        <td>Removes the drop shadow from window screenshots — cleaner for docs and sharing</td>
+        <td>`defaults write com.apple.screencapture disable-shadow -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Screenshots: save location`</td>
+        <td>
+          Saves screenshots to `/Volumes/media/screenshots/` (direct to NAS) instead of cluttering
+          the Desktop. Bypasses the launchd→SMB-write trap that makes auto-sort fail for
+          non-Downloads sources. See{' '}
+          <a href="/configuration/nas#screenshots">NAS Workflow → Screenshots</a> for the full
+          story.
+        </td>
+        <td>
+          `defaults write com.apple.screencapture location -string "/Volumes/media/screenshots"`
+        </td>
+      </tr>
+      <tr>
+        <td>`Mission Control: fixed Spaces`</td>
+        <td>
+          Prevents macOS from automatically reordering your Spaces based on recent use — keeps
+          workspace order stable for AeroSpace
+        </td>
+        <td>`defaults write com.apple.dock mru-spaces -bool false`</td>
+      </tr>
+      <tr>
+        <td>`Clock: show seconds`</td>
+        <td>Displays seconds in the menu bar clock (useful for timing and debugging)</td>
+        <td>`defaults write com.apple.menuextra.clock ShowSeconds -bool true`</td>
+      </tr>
+      <tr>
+        <td>`Battery: show percentage`</td>
+        <td>Shows the exact battery percentage next to the battery icon in the menu bar</td>
+        <td>`defaults write com.apple.controlcenter BatteryShowPercentage -bool true`</td>
+      </tr>
+      <tr id="office-telemetry">
+        <td>`MS Office: disable telemetry`</td>
+        <td>
+          Stops Word, Excel, PowerPoint, Outlook, OneNote, Microsoft AutoUpdate, and the Office365
+          Service from sending diagnostic / usage data to Microsoft. Applied to all seven bundle IDs
+          in one go.
+        </td>
+        <td>
+          `defaults write com.microsoft.Word SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.Excel SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.Powerpoint SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.Outlook SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.onenote.mac SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.autoupdate2 SendAllTelemetryEnabled -bool FALSE`
+          <br />
+          `defaults write com.microsoft.Office365ServiceV2 SendAllTelemetryEnabled -bool FALSE`
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<Callout type="info">
+  After applying tweaks, the install script automatically restarts only the affected processes
+  (`Dock`, `Finder`, `SystemUIServer`) — no reboot needed. To revert any tweak, run the same command
+  with the opposite value (e.g. `-bool false` or `defaults delete`) and restart the process.
+</Callout>
+
+## Manual (GUI only — not scriptable)
+
+These settings have no `defaults write` or `pmset` equivalent — Apple only exposes them through System Settings. The install script prints a reminder after the automated tweaks finish.
+
+<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
+  <table>
+    <thead>
+      <tr>
+        <th>Tweak</th>
+        <th>What it does</th>
+        <th>Where to find it</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>`Disable True Tone`</td>
+        <td>
+          Stops the display from shifting colour temperature based on ambient light — keeps colours
+          consistent for design and development work
+        </td>
+        <td>System Settings → Displays → uncheck **True Tone**</td>
+      </tr>
+      <tr>
+        <td>`Keyboard backlight: auto brightness`</td>
+        <td>
+          Lets macOS automatically adjust the keyboard backlight based on ambient light — brighter
+          in the dark, off in daylight
+        </td>
+        <td>System Settings → Keyboard → toggle **Adjust keyboard brightness in low light**</td>
+      </tr>
+      <tr>
+        <td>`Keyboard backlight: off after 15s`</td>
+        <td>
+          Turns off the keyboard backlight after 15 seconds of inactivity — saves battery without
+          disabling the backlight entirely
+        </td>
+        <td>
+          System Settings → Keyboard → **Turn keyboard backlight off after inactivity** → 15 seconds
+        </td>
+      </tr>
+      <tr>
+        <td>`Optimize video streaming on battery`</td>
+        <td>
+          Plays HDR video as SDR while on battery power — reduces GPU workload and extends battery
+          life during streaming
+        </td>
+        <td>System Settings → Battery → toggle **Optimize video streaming while on battery**</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

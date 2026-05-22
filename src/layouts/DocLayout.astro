@@ -8,17 +8,21 @@ import MobileHeader from '../components/MobileHeader.astro';
 import MobileNav from '../components/MobileNav.astro';
 import BackToTop from '../components/BackToTop.astro';
 import Footer from '../components/Footer.astro';
+import Toc from '../components/Toc.astro';
 import { adjacent } from '../lib/nav';
+import type { DocHeading } from '../lib/headings';
 import { Icon } from 'astro-icon/components';
 
 interface Props {
   title: string;
-  description?: string;
+  description?: string | undefined;
   /** Override the auto-detected current path for highlight/adjacent-page lookup. */
-  currentPath?: string;
+  currentPath?: string | undefined;
+  /** Extracted page headings for the right-rail "On this page" TOC. */
+  headings?: DocHeading[] | undefined;
 }
 
-const { title, description } = Astro.props;
+const { title, description, headings = [] } = Astro.props;
 const currentPath = (Astro.props.currentPath ?? Astro.url.pathname).replace(/\/$/, '') || '/';
 const { prev, next } = adjacent(currentPath);
 ---
@@ -39,44 +43,76 @@ const { prev, next } = adjacent(currentPath);
         <slot />
       </article>
 
-      {/* Prev / Next pager — wires the 4-section flow into a linear reading experience. */}
+      {
+        /* Mobile/tablet inline TOC fallback — visible below the heading on
+          screens where the right rail is hidden. */
+      }
+      {
+        headings && headings.length > 0 && (
+          <details class="toc-inline xl:hidden">
+            <summary>On this page</summary>
+            <ul>
+              {headings
+                .filter((h) => h.depth === 2 || h.depth === 3)
+                .map((h) => (
+                  <li class={`toc-depth-${h.depth}`}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+            </ul>
+          </details>
+        )
+      }
+
+      {/* Prev / Next pager — wires the 4-section flow into a linear reading
+          experience. When only one direction exists (first or last page in the
+          flow), the single card spans both grid columns so it doesn't hang
+          lonely on one side of the layout. */}
       {
         (prev || next) && (
-          <nav class="mt-16 pt-6 border-t border-tn-border grid grid-cols-2 gap-4" aria-label="Pagination">
-            <div>
-              {prev && (
-                <a
-                  href={prev.path}
-                  class="block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline"
-                >
-                  <div class="flex items-center gap-2 text-tn-sub text-xs mb-1">
-                    <Icon name="lucide:arrow-left" class="w-3 h-3" />
-                    Previous
-                  </div>
-                  <div class="text-tn-fg font-semibold text-sm">{prev.label}</div>
-                </a>
-              )}
-            </div>
-            <div class="text-right">
-              {next && (
-                <a
-                  href={next.path}
-                  class="block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline"
-                >
-                  <div class="flex items-center justify-end gap-2 text-tn-sub text-xs mb-1">
-                    Next
-                    <Icon name="lucide:arrow-right" class="w-3 h-3" />
-                  </div>
-                  <div class="text-tn-fg font-semibold text-sm">{next.label}</div>
-                </a>
-              )}
-            </div>
+          <nav
+            class="mt-16 pt-6 border-t border-tn-border grid grid-cols-1 sm:grid-cols-2 gap-4"
+            aria-label="Pagination"
+          >
+            {prev ? (
+              <a
+                href={prev.path}
+                class={`block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline ${next ? '' : 'sm:col-span-2'}`}
+              >
+                <div class="flex items-center gap-2 text-tn-sub text-xs mb-1">
+                  <Icon name="lucide:arrow-left" class="w-3 h-3" />
+                  Previous
+                </div>
+                <div class="text-tn-fg font-semibold text-sm">{prev.label}</div>
+              </a>
+            ) : (
+              /* Spacer so the Next card stays right-aligned in the 2-col grid. */
+              <div class="hidden sm:block" aria-hidden="true" />
+            )}
+            {next ? (
+              <a
+                href={next.path}
+                class={`block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline text-right ${prev ? '' : 'sm:col-span-2'}`}
+              >
+                <div class="flex items-center justify-end gap-2 text-tn-sub text-xs mb-1">
+                  Next
+                  <Icon name="lucide:arrow-right" class="w-3 h-3" />
+                </div>
+                <div class="text-tn-fg font-semibold text-sm">{next.label}</div>
+              </a>
+            ) : (
+              /* Symmetric placeholder when there is no Next. The Previous card
+                 already spans both columns via `sm:col-span-2` above. */
+              null
+            )}
           </nav>
         )
       }
 
       <Footer />
     </main>
+
+    <Toc headings={headings} />
   </div>
 
   <BackToTop />
@@ -128,9 +164,15 @@ const { prev, next } = adjacent(currentPath);
     padding-left: 1.5rem;
     margin: 0.75rem 0;
   }
-  .prose-doc ul { list-style: disc; }
-  .prose-doc ol { list-style: decimal; }
-  .prose-doc li { margin: 0.25rem 0; }
+  .prose-doc ul {
+    list-style: disc;
+  }
+  .prose-doc ol {
+    list-style: decimal;
+  }
+  .prose-doc li {
+    margin: 0.25rem 0;
+  }
   .prose-doc table {
     margin: 1rem 0;
   }

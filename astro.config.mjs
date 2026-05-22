@@ -13,11 +13,19 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
+  // Shiki syntax highlighting — applies to markdown fenced blocks (```bash …)
+  // AND to the <Code> component used inside CodeBlock.astro. Tokyo Night Storm
+  // matches the rest of the site's palette.
+  markdown: {
+    shikiConfig: {
+      theme: 'tokyo-night',
+      wrap: true,
+    },
+  },
+
   integrations: [
     mdx(),
     icon({
-      // Lucide icons match the existing site's iconography.
-      // Use as: <Icon name="lucide:zap" /> in .astro / .mdx
       include: { lucide: ['*'] },
     }),
   ],

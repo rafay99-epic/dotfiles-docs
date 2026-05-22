@@ -7,10 +7,10 @@ order: 1
 
 import Callout from '../../../components/Callout.astro';
 
-This section is the **inventory** — *what* the dotfiles install on your machine.
-For *how* to actually run the installer, see [Installation](/installation).
-For *what questions you'll be asked first*, see [Asking important questions](/questions).
-For *where the values live once you've answered*, see [Configuration](/configuration).
+This section is the **inventory** — _what_ the dotfiles install on your machine.
+For _how_ to actually run the installer, see [Installation](/installation).
+For _what questions you'll be asked first_, see [Asking important questions](/questions).
+For _where the values live once you've answered_, see [Configuration](/configuration).
 
 ## The big picture
 
@@ -52,9 +52,8 @@ Specifically:
 - **sketchybar** is last because it needs both the packages (`brew install sketchybar`) and the config symlinks already in place.
 
 <Callout type="info" title="Idempotent by design">
-  Every module is re-runnable. On a second pass, `install.sh` reports "already
-  installed" for things that match. It only re-flashes when a config file or
-  symlink target has actually changed.
+  Every module is re-runnable. On a second pass, `install.sh` reports "already installed" for things
+  that match. It only re-flashes when a config file or symlink target has actually changed.
 </Callout>
 
 ## Where to go next

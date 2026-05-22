@@ -1,5 +1,5 @@
 {
-  "name": "prometheus-docs",
+  "name": "dotfiles-docs",
   "type": "module",
   "version": "0.1.0",
   "private": true,
@@ -9,11 +9,12 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/zip-wallpapers.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "typecheck": "astro check",
+    "typecheck": "astro sync && tsc --noEmit",
     "format": "prettier --write . --plugin=prettier-plugin-astro",
     "format:check": "prettier --check . --plugin=prettier-plugin-astro"
   },
@@ -21,6 +22,7 @@
     "@astrojs/mdx": "^5.0.6",
     "@tailwindcss/vite": "^4.3.0",
     "astro": "^6.3.7",
+    "github-slugger": "^2.0.0",
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {

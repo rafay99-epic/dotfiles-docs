@@ -1,0 +1,154 @@
+---
+// Lightbox.astro — gallery grid + click-to-zoom modal viewer.
+// Renders a responsive grid of thumbnails; clicking one opens a modal
+// overlay with the full-size image, caption, and prev/next/Esc navigation.
+// Mirrors the UX of the legacy site's lightbox in dotfiles/docs/script.js.
+
+import { Icon } from 'astro-icon/components';
+import { z } from 'astro/zod';
+import { galleryImageSchema, type GalleryImage } from '../lib/schemas';
+
+export type { GalleryImage };
+
+interface Props {
+  images: GalleryImage[];
+  /** Tailwind grid-cols modifier — pass to override the default 2 / 3 layout. */
+  columns?: string;
+  /** Optional id so multiple galleries on one page don't share keyboard handlers. */
+  id?: string;
+}
+
+const { images: rawImages, columns = 'grid-cols-2 sm:grid-cols-3', id = 'lb' } = Astro.props;
+// Runtime-validate so a content author passing a malformed image (missing alt,
+// broken src) fails at build time with a clear message instead of producing a
+// silently inaccessible gallery.
+const images = z.array(galleryImageSchema).min(1).parse(rawImages);
+const dataId = `lb-${id}`;
+---
+
+<div class={`lb-grid grid ${columns} gap-3 my-4`} data-lb-grid={dataId}>
+  {
+    images.map((img, i) => (
+      <button
+        type="button"
+        class="lb-thumb"
+        data-lb-open={dataId}
+        data-lb-index={i}
+        aria-label={`Open ${img.alt || 'image'} in lightbox`}
+      >
+        <img
+          src={img.src}
+          alt={img.alt}
+          loading="lazy"
+          class="rounded-xl border border-tn-border w-full h-auto"
+        />
+      </button>
+    ))
+  }
+</div>
+
+<div class="lb-modal" data-lb-modal={dataId} aria-hidden="true" role="dialog" aria-modal="true">
+  <button class="lb-close" type="button" aria-label="Close (Esc)">
+    <Icon name="lucide:x" class="w-5 h-5" />
+  </button>
+  <button class="lb-prev" type="button" aria-label="Previous (←)">
+    <Icon name="lucide:chevron-left" class="w-6 h-6" />
+  </button>
+  <button class="lb-next" type="button" aria-label="Next (→)">
+    <Icon name="lucide:chevron-right" class="w-6 h-6" />
+  </button>
+  <div class="lb-stage">
+    <img class="lb-img" alt="" />
+    <div class="lb-bar">
+      <div class="lb-caption"></div>
+      <a class="lb-download" href="#" download aria-label="Download image">
+        <Icon name="lucide:download" class="w-4 h-4" />
+        <span>Download</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ dataId, images }}>
+  (function initLightbox() {
+    const grid = document.querySelector(`[data-lb-grid="${dataId}"]`);
+    const modal = document.querySelector(`[data-lb-modal="${dataId}"]`);
+    if (!grid || !modal) return;
+
+    const imgEl = modal.querySelector('.lb-img');
+    const captionEl = modal.querySelector('.lb-caption');
+    const downloadEl = modal.querySelector('.lb-download');
+    const prevBtn = modal.querySelector('.lb-prev');
+    const nextBtn = modal.querySelector('.lb-next');
+    const closeBtn = modal.querySelector('.lb-close');
+
+    let current = 0;
+
+    function isOpen() {
+      return modal.classList.contains('open');
+    }
+
+    function basename(path) {
+      try {
+        return decodeURIComponent(path.split('/').pop() || 'image');
+      } catch {
+        return path.split('/').pop() || 'image';
+      }
+    }
+
+    function show(i) {
+      current = (i + images.length) % images.length;
+      const img = images[current];
+      imgEl.src = img.src;
+      imgEl.alt = img.alt || '';
+      captionEl.textContent = img.caption || img.alt || '';
+      downloadEl.href = img.src;
+      downloadEl.setAttribute('download', img.downloadAs || basename(img.src));
+      prevBtn.style.display = images.length > 1 ? '' : 'none';
+      nextBtn.style.display = images.length > 1 ? '' : 'none';
+    }
+
+    function open(i) {
+      show(i);
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      imgEl.src = '';
+    }
+
+    grid.querySelectorAll('[data-lb-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = parseInt(btn.getAttribute('data-lb-index'), 10) || 0;
+        open(i);
+      });
+    });
+
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => show(current - 1));
+    nextBtn.addEventListener('click', () => show(current + 1));
+
+    // Click outside the image (on the dark backdrop) closes.
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!isOpen()) return;
+      if (e.key === 'Escape') {
+        close();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        show(current - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        show(current + 1);
+      }
+    });
+  })();
+</script>

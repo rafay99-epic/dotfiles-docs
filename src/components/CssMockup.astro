@@ -1,0 +1,80 @@
+---
+// CssMockup.astro — pure-CSS preview tiles ported from the legacy gallery.
+// Each `kind` paints a stylised representation of one piece of the setup
+// (SketchyBar, the terminal, the AeroSpace layout, Starship). They're meant
+// as decorative illustrations alongside real screenshots, not substitutes
+// for them.
+
+import { z } from 'astro/zod';
+
+export const cssMockupKindSchema = z.enum([
+  'sketchybar',
+  'terminal',
+  'layout',
+  'starship',
+]);
+export type CssMockupKind = z.infer<typeof cssMockupKindSchema>;
+
+interface Props {
+  kind: CssMockupKind;
+  label: string;
+  sub?: string;
+}
+
+const { kind: rawKind, label, sub } = Astro.props;
+const kind = cssMockupKindSchema.parse(rawKind);
+---
+
+<figure class={`mockup mockup-${kind}`}>
+  <div class="mockup-stage">
+    {
+      kind === 'sketchybar' && (
+        <>
+          <div class="m-sb-bar" />
+          <div class="m-sb-dot m-sb-dot-1" />
+          <div class="m-sb-dot m-sb-dot-2" />
+          <div class="m-sb-chip" />
+        </>
+      )
+    }
+    {
+      kind === 'terminal' && (
+        <>
+          <div class="m-t-line m-t-line-1" />
+          <div class="m-t-line m-t-line-2" />
+          <div class="m-t-line m-t-line-3" />
+          <div class="m-t-line m-t-line-4" />
+          <div class="m-t-line m-t-line-5" />
+        </>
+      )
+    }
+    {
+      kind === 'layout' && (
+        <>
+          <div class="m-l-pane m-l-pane-left" />
+          <div class="m-l-pane m-l-pane-tr" />
+          <div class="m-l-pane m-l-pane-br" />
+        </>
+      )
+    }
+    {
+      kind === 'starship' && (
+        <>
+          <div class="m-st-row m-st-row-segments">
+            <span class="m-st-seg m-st-seg-blue" />
+            <span class="m-st-seg m-st-seg-purple" />
+            <span class="m-st-seg m-st-seg-green" />
+          </div>
+          <div class="m-st-row m-st-row-prompt">
+            <span class="m-st-arrow" />
+            <span class="m-st-cursor" />
+          </div>
+        </>
+      )
+    }
+  </div>
+  <figcaption class="mockup-caption">
+    <div class="mockup-label">{label}</div>
+    {sub && <div class="mockup-sub">{sub}</div>}
+  </figcaption>
+</figure>

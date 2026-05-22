@@ -13,9 +13,11 @@ For the questions you'll be asked the first time, see [Asking important question
 
 ## The one command
 
-<CodeBlock title="One-liner — paste into Terminal" copy="curl -fsSL https://dotfiles.rafay99.com/install.sh | bash">
-curl -fsSL https://dotfiles.rafay99.com/install.sh | bash
-</CodeBlock>
+<CodeBlock
+  title="One-liner — paste into Terminal"
+  copy="curl -fsSL https://dotfiles.rafay99.com/install.sh | bash"
+  code={`curl -fsSL https://dotfiles.rafay99.com/install.sh | bash`}
+/>
 
 That's it. The URL serves a small bootstrap script that clones the repo to `~/dotfiles` then hands off to the real installer at `~/dotfiles/install.sh`.
 
@@ -33,22 +35,60 @@ When you run the one-liner (or `./install.sh` from a manual clone), the installe
 
 <div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
   <table>
-    <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+    <thead>
+      <tr>
+        <th>Flag</th>
+        <th>What it does</th>
+      </tr>
+    </thead>
     <tbody>
-      <tr><td><code>--dry-run</code></td><td>Preview every action without making any changes. Symlinks aren't created, Homebrew isn't invoked, no `defaults write` runs.</td></tr>
-      <tr><td><code>--yes</code> / <code>-y</code></td><td>Run all modules, auto-confirm every sub-prompt. Skips the picker.</td></tr>
-      <tr><td><code>--only=symlinks,macos</code></td><td>Run only these modules (skips the picker). Mutually exclusive with `--skip`.</td></tr>
-      <tr><td><code>--skip=wm,homebrew</code></td><td>Run everything *except* these.</td></tr>
-      <tr><td><code>--reconfigure</code></td><td>Re-run the wizard, re-asking every question. Use this to change your NAS, fix a typo, flip a feature on/off.</td></tr>
-      <tr><td><code>--modules</code></td><td>Print the module list and exit.</td></tr>
-      <tr><td><code>--man</code></td><td>Open the full manpage.</td></tr>
-      <tr><td><code>--help</code></td><td>Short usage summary.</td></tr>
+      <tr>
+        <td>`--dry-run`</td>
+        <td>
+          Preview every action without making any changes. Symlinks aren't created, Homebrew isn't
+          invoked, no `defaults write` runs.
+        </td>
+      </tr>
+      <tr>
+        <td>`--yes` / `-y`</td>
+        <td>Run all modules, auto-confirm every sub-prompt. Skips the picker.</td>
+      </tr>
+      <tr>
+        <td>`--only=symlinks,macos`</td>
+        <td>Run only these modules (skips the picker). Mutually exclusive with `--skip`.</td>
+      </tr>
+      <tr>
+        <td>`--skip=wm,homebrew`</td>
+        <td>Run everything *except* these.</td>
+      </tr>
+      <tr>
+        <td>`--reconfigure`</td>
+        <td>
+          Re-run the wizard, re-asking every question. Use this to change your NAS, fix a typo, flip
+          a feature on/off.
+        </td>
+      </tr>
+      <tr>
+        <td>`--modules`</td>
+        <td>Print the module list and exit.</td>
+      </tr>
+      <tr>
+        <td>`--man`</td>
+        <td>Open the full manpage.</td>
+      </tr>
+      <tr>
+        <td>`--help`</td>
+        <td>Short usage summary.</td>
+      </tr>
     </tbody>
   </table>
 </div>
 
 <Callout type="warn" title="After the first install, the wizard does not re-prompt">
-  Once `~/.config/dotfiles/local.env` exists, running `./install.sh` again loads it silently and goes straight to the module picker. To re-ask every question, pass `--reconfigure`. The runtime prints a yellow banner so you'll always know which mode you're in. See [Reconfigure later](/questions/reconfigure) for the full story.
+  Once `~/.config/dotfiles/local.env` exists, running `./install.sh` again loads it silently and
+  goes straight to the module picker. To re-ask every question, pass `--reconfigure`. The runtime
+  prints a yellow banner so you'll always know which mode you're in. See [Reconfigure
+  later](/questions/reconfigure) for the full story.
 </Callout>
 
 ## How the installation script links into the rest

@@ -1,5 +1,23 @@
 {
-  "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    // Index-signature access through dot notation is too sloppy — `cfg.foo`
+    // should fail if `foo` isn't a declared key, even when the type has a
+    // string index signature. Force `cfg['foo']` so the lookup is explicit.
+    "noPropertyAccessFromIndexSignature": true
+  },
+  // The Astro Language Server (used by `astro check`) implicitly loads the
+  // ambient module declarations in `.astro/`. Running `tsc --noEmit` directly
+  // doesn't — so we explicitly include the type files there and only exclude
+  // the noisy runtime/json/mjs files. Otherwise `astro:content` (a virtual
+  // module) is unknown to tsc and every `import` from it errors with TS2307.
+  "include": ["**/*", ".astro/types.d.ts", ".astro/content.d.ts"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".vscode",
+    ".astro/collections",
+    ".astro/*.mjs",
+    ".astro/*.json"
+  ]
 }

@@ -45,7 +45,14 @@ const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
       tabindex="-1"
       class="flex-1 min-w-0 px-5 lg:px-12 py-8 lg:py-10 max-w-4xl mx-auto w-full"
     >
-      <article class="prose-doc">
+      {/* data-pagefind-body scopes the search index to only the article
+          content (excludes sidebar/header/footer). title + url are auto-
+          extracted from the page; section comes from the meta hint. */}
+      <article
+        class="prose-doc"
+        data-pagefind-body
+        data-pagefind-meta={`title:${title}`}
+      >
         <slot />
       </article>
 

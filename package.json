@@ -9,8 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/zip-wallpapers.mjs",
-    "build": "astro build",
+    "build": "node scripts/zip-wallpapers.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
@@ -30,6 +29,7 @@
     "@astrojs/check": "^0.9.9",
     "@iconify-json/lucide": "^1.2.109",
     "astro-icon": "^1.1.5",
+    "pagefind": "^1.5.2",
     "prettier": "^3.8.3",
     "prettier-plugin-astro": "^0.14.1",
     "typescript": "^6.0.3"

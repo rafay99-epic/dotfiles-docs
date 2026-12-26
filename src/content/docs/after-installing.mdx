@@ -1,0 +1,44 @@
+---
+title: After installing
+description: The few things only you can do, because macOS doesn't let a script do them.
+section: start
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+1. **Read the summary** in the terminal. It lists anything that failed, with the command that fixes it.
+2. **Log out and back in**, then open a new terminal. Some settings only apply then.
+
+## Approve the Apple Intelligence profile
+
+The installer opens it for you. In System Settings, go to **General → Device Management**, open **No Apple Intelligence** and click **Install**. More on what it turns off in [macOS settings](/macos#apple-intelligence).
+
+## Give apps their permissions
+
+These need **Accessibility** access, under **System Settings → Privacy & Security**. Open each app once and macOS asks.
+
+- Spaceman, Rectangle and Hammerspoon, to move windows
+- Ghostty, for the drop-down terminal
+
+Tailscale asks to add a VPN configuration. Allow it if you use Tailscale.
+
+## Turn on ⌘1 to ⌘7 for desktops
+
+<CodeBlock title="Switch to Desktop 1 to 7 with ⌘1 to ⌘7" code="fix-space-hotkeys" />
+
+## Settings to change by hand
+
+| Where                      | What to do                                                       |
+| -------------------------- | ---------------------------------------------------------------- |
+| Finder sidebar             | Right-click Recents, then Remove from Sidebar                    |
+| System Settings → Menu Bar | Turn off Bitwarden, Shottr and EasyCLIProxyAPI, then reopen them |
+| Safari → Settings          | Extensions: turn on Bitwarden                                    |
+| System Settings → Keyboard | Turn on Adjust keyboard brightness in low light                  |
+| System Settings → Keyboard | Turn keyboard backlight off after inactivity: 15 seconds         |
+| System Settings → Battery  | Turn on Optimize video streaming while on battery                |
+
+## Use Fish instead of Zsh
+
+Zsh stays your default shell. Both have the same prompt and shortcuts.
+
+<CodeBlock title="Make Fish the default" code="chsh -s /opt/homebrew/bin/fish" />

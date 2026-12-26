@@ -1,0 +1,104 @@
+---
+title: Terminal
+description: Ghostty, the Zsh and Fish shells, and the Starship prompt, with every shortcut worth knowing.
+section: included
+---
+
+Zsh and Fish share the same prompt, shortcuts and tools, so you can switch at any time.
+
+## Ghostty shortcuts
+
+| Key                                              | What it does                                   |
+| ------------------------------------------------ | ---------------------------------------------- |
+| <kbd>⌘ &#96;</kbd>                               | Drop-down terminal, from any app               |
+| <kbd>⌘ T</kbd> / <kbd>⌘ W</kbd>                  | New tab / close tab or split                   |
+| <kbd>⌘ ⇧ ]</kbd> / <kbd>⌘ ⇧ [</kbd>              | Next / previous tab                            |
+| <kbd>⌘ D</kbd> / <kbd>⌘ ⇧ D</kbd>                | Split right / split down                       |
+| <kbd>⌘ ⌥ H J K L</kbd>                           | Move between splits                            |
+| <kbd>⌘ ⇧ P</kbd>                                 | Search every Ghostty action                    |
+| <kbd>⌘ ↑</kbd> / <kbd>⌘ ↓</kbd>                  | Jump to the previous / next prompt             |
+| <kbd>⌘ K</kbd>                                   | Clear the screen                               |
+| <kbd>⌘ ⇧ S</kbd> / <kbd>⌘ ⇧ Y</kbd>              | Open the screen / the selection in your editor |
+| <kbd>⌘ =</kbd> / <kbd>⌘ -</kbd> / <kbd>⌘ 0</kbd> | Bigger, smaller, normal text                   |
+| <kbd>⌘ ⏎</kbd>                                   | Full screen                                    |
+| <kbd>⌘ ,</kbd> / <kbd>⌘ ⇧ R</kbd>                | Open the config / reload it                    |
+
+Selecting text copies it, and a right-click pastes. To paste an image into Claude Code, press <kbd>Ctrl</kbd> <kbd>V</kbd>. macOS notifies you when a command that took over 10 seconds finishes in another tab.
+
+Theme, font and size are in `ghostty/config`.
+
+## Move around
+
+`cd` remembers the folders you visit, so part of a name is enough.
+
+| Command              | What it does                                        |
+| -------------------- | --------------------------------------------------- |
+| `cd lumo`            | Jump to the best match for "lumo"                   |
+| `cd code lumo`       | Jump to a path that contains both                   |
+| `cdi`                | Pick from a list                                    |
+| `cd -`               | Go back                                             |
+| `zoxide remove PATH` | Forget a folder you moved or deleted                |
+| `dev NAME`           | Go to `~/Code/NAME`, with <kbd>Tab</kbd> completion |
+
+## Type less
+
+| Key                                         | What it does                                             |
+| ------------------------------------------- | -------------------------------------------------------- |
+| <kbd>Ctrl</kbd> <kbd>R</kbd>                | Search your history with Atuin. It stays on this Mac     |
+| <kbd>Ctrl</kbd> <kbd>F</kbd>                | Accept the grey suggestion                               |
+| <kbd>Tab</kbd>                              | Pick a completion, with a preview of the file (Zsh)      |
+| <kbd>Ctrl</kbd> <kbd>↑</kbd> / <kbd>↓</kbd> | Older / newer commands that contain what you typed (Zsh) |
+
+Commands that set a variable with TOKEN, SECRET, KEY or PASSWORD in its name are not saved in the history.
+
+## List files
+
+| Command      | What it shows                        |
+| ------------ | ------------------------------------ |
+| `ls` or `ll` | Details, git status and age          |
+| `la`         | The same, with hidden files          |
+| `l`          | One name per line                    |
+| `lG`         | A grid                               |
+| `lt` / `lt3` | A tree, 2 or 3 levels deep           |
+| `lta`        | A tree without the files git ignores |
+| `lr` / `lS`  | Sorted by date / by size             |
+| `lg`         | Folders with the state of their repo |
+| `ld` / `ltd` | Folders only, as a list / as a tree  |
+
+`cat` shows files with colors, through bat.
+
+## Shortcuts
+
+| Command     | Runs                                    |
+| ----------- | --------------------------------------- |
+| `g`, `gs`   | `git`, `git status`                     |
+| `gc`        | `git clone`                             |
+| `ga`        | `git add *`                             |
+| `gm "text"` | Commit with that message, then push     |
+| `branch`    | `git branch -r`                         |
+| `cc`        | Claude Code without permission prompts  |
+| `scrcpy120` | Mirror an Android phone in high quality |
+
+More commands and all git aliases are on [Commands](/commands).
+
+## Read the prompt
+
+The first line shows the folder, git, the project's language version and the time. The second shows how the last command went.
+
+| Symbol          | Meaning                                         |
+| --------------- | ----------------------------------------------- |
+| `✓`             | Nothing to commit                               |
+| `●` / `✚` / `…` | Changed / staged / new files                    |
+| `✖` / `»` / `⊙` | Deleted files / renamed files / stashed changes |
+| `⇡` / `⇣` / `⇕` | Ahead of / behind / split from the remote       |
+| `+12 -3`        | Lines added and removed                         |
+| `REBASE 3/10`   | A rebase, merge or cherry-pick is in progress   |
+| `✗ 1`           | The last command failed with code 1             |
+| `2.3s`          | How long it took, if over 2 seconds             |
+| `✦ 2`           | Jobs in the background                          |
+
+In a monorepo it also names the tool, such as Nx or Turbo.
+
+## Claude Code status line
+
+The same prompt draws the status line in Claude Code: the model, how full the context is, the cost of the session and the git branch. The gauge turns yellow at 50%, orange at 75% and red at 90%. The installer sets it up.

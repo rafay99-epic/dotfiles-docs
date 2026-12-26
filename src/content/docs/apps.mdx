@@ -1,0 +1,32 @@
+---
+title: Apps
+description: Everything the installer puts on your Mac. This list comes from the Brewfile each time the site is built.
+section: included
+---
+
+import AppList from '../../components/AppList.astro';
+
+To add or remove one, see [Customize](/customize#add-or-remove-an-app).
+
+<AppList />
+
+## Not in Homebrew
+
+The installer downloads these itself. Each app is only installed if its Apple signature is the expected one.
+
+| Name                        | What it is                                                |
+| --------------------------- | --------------------------------------------------------- |
+| Umbra                       | Wallpapers for light and dark mode                        |
+| Edits                       | Video editor from Instagram                               |
+| ArtCraft Launcher           | Installs PdfCraft, CADCraft and WordCraft from its window |
+| EasyCLIProxyAPI             | Desktop app for the CLIProxyAPI proxy                     |
+| FacePilot                   | My own app, from a private repo                           |
+| Command Code                | AI coding app, and its `cmd` command                      |
+| Claude Code, OpenCode       | AI coding agents for the terminal                         |
+| Backlog.md                  | Tasks as Markdown files, used by the backlog MCP server   |
+| Maestro                     | UI tests for mobile apps                                  |
+| Node, Bun                   | JavaScript runtimes. Node comes through nvm               |
+| Flutter                     | Through fvx, which picks the version for each project     |
+| Android SDK                 | With two emulators, Pixel 9 and Pixel 9 Pro               |
+| Xcode                       | From the App Store, with the iOS simulator and SwiftLint  |
+| TestFlight, CleanMyKeyboard | From the App Store                                        |

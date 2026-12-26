@@ -9,14 +9,11 @@ import { Icon } from 'astro-icon/components';
 import { navGroups } from '../lib/nav';
 ---
 
-<HomeLayout title="Page not found — 404" description="That page doesn't exist (yet).">
+<HomeLayout title="Page not found — 404" description="That page doesn't exist.">
   <div class="not-found">
     <div class="not-found-glyph" aria-hidden="true">404</div>
-    <h1>That page doesn't exist (yet)</h1>
-    <p>
-      The URL you tried isn't part of the docs. Probably a typo, an old link from the legacy site,
-      or a section you haven't written yet.
-    </p>
+    <h1>That page doesn't exist</h1>
+    <p>The URL you tried isn't part of the docs. It may be a typo or an old link.</p>
 
     <div class="not-found-actions">
       <a href="/" class="nf-btn nf-btn-primary">

@@ -1,42 +1,10 @@
 ---
 title: Gallery
-description: Real screenshots, decorative UI previews, and downloadable Tokyo Night wallpapers.
+description: Wallpapers that match the Tokyo Night theme. Click one to see it full size or download it.
 section: reference
-order: 1
 ---
 
-import Lightbox from '../../../components/Lightbox.astro';
-import CssMockup from '../../../components/CssMockup.astro';
-import Callout from '../../../components/Callout.astro';
-
-Real screenshots and decorative previews of the live setup, plus downloadable wallpapers. Click any thumbnail to open the lightbox — `←` / `→` to navigate, `Esc` to close, `Download` to save the file.
-
-## UI previews
-
-Pure-CSS mockups — meant as decorative illustrations of each component's vibe, not literal representations. Real screenshots live in the **Screenshots** section below.
-
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
-  <CssMockup
-    kind="sketchybar"
-    label="SketchyBar"
-    sub="Floating notch-aware menu bar · Tokyo Night"
-  />
-  <CssMockup
-    kind="terminal"
-    label="Ghostty Terminal"
-    sub="GPU terminal · Starship prompt · Fastfetch"
-  />
-  <CssMockup kind="layout" label="AeroSpace Layout" sub="Tiling WM · dual-monitor workspace grid" />
-  <CssMockup kind="starship" label="Starship Prompt" sub="Tokyo Night brackets · Zsh + Fish" />
-</div>
-
-## Screenshots
-
-<Callout type="info" title="More coming">
-  Live screenshots of SketchyBar, the Ghostty + Starship terminal, the AeroSpace tiling layout, and
-  the prompt will land here as `public/images/screenshots/*.png`. Drop new files into that folder,
-  then show them with the `Lightbox` component.
-</Callout>
+import Lightbox from '../../components/Lightbox.astro';
 
 ## Wallpapers
 
@@ -72,19 +40,19 @@ Pure-CSS mockups — meant as decorative illustrations of each component's vibe,
     {
       src: '/images/wallpapers/tokyonight_original.png',
       alt: 'Tokyo Night wallpaper',
-      caption: 'Tokyo Night — the canonical 4K wallpaper used across the dotfiles',
+      caption: 'Tokyo Night · the canonical 4K wallpaper used across the dotfiles',
       downloadAs: 'tokyonight-4k.png',
     },
     {
       src: '/images/wallpapers/tokyo-night-storm.png',
       alt: 'Tokyo Night Storm wallpaper',
-      caption: 'Tokyo Night Storm — the darker storm variant',
+      caption: 'Tokyo Night Storm · the darker storm variant',
       downloadAs: 'tokyo-night-storm.png',
     },
     {
       src: '/images/wallpapers/geisha_original.png',
       alt: 'Geisha wallpaper',
-      caption: 'Geisha — a moodier alternate',
+      caption: 'Geisha · a moodier alternate',
       downloadAs: 'geisha-4k.png',
     },
     {
@@ -96,55 +64,55 @@ Pure-CSS mockups — meant as decorative illustrations of each component's vibe,
     {
       src: '/images/wallpapers/aurora.png',
       alt: 'Aurora wallpaper',
-      caption: 'Aurora — cool greens and blues',
+      caption: 'Aurora · cool greens and blues',
       downloadAs: 'aurora.png',
     },
     {
       src: '/images/wallpapers/cherry-blossom.png',
       alt: 'Cherry Blossom wallpaper',
-      caption: 'Cherry Blossom — soft pink-toned',
+      caption: 'Cherry Blossom · soft pink-toned',
       downloadAs: 'cherry-blossom.png',
     },
     {
       src: '/images/wallpapers/deep-space.png',
       alt: 'Deep Space wallpaper',
-      caption: 'Deep Space — cosmic dark',
+      caption: 'Deep Space · cosmic dark',
       downloadAs: 'deep-space.png',
     },
     {
       src: '/images/wallpapers/ember.png',
       alt: 'Ember wallpaper',
-      caption: 'Ember — warm orange glow',
+      caption: 'Ember · warm orange glow',
       downloadAs: 'ember.png',
     },
     {
       src: '/images/wallpapers/forest-glow.png',
       alt: 'Forest Glow wallpaper',
-      caption: 'Forest Glow — green twilight',
+      caption: 'Forest Glow · green twilight',
       downloadAs: 'forest-glow.png',
     },
     {
       src: '/images/wallpapers/midnight-ocean.png',
       alt: 'Midnight Ocean wallpaper',
-      caption: 'Midnight Ocean — deep blue',
+      caption: 'Midnight Ocean · deep blue',
       downloadAs: 'midnight-ocean.png',
     },
     {
       src: '/images/wallpapers/monochrome.png',
       alt: 'Monochrome wallpaper',
-      caption: 'Monochrome — grayscale minimalist',
+      caption: 'Monochrome · grayscale minimalist',
       downloadAs: 'monochrome.png',
     },
     {
       src: '/images/wallpapers/neon-rain.png',
       alt: 'Neon Rain wallpaper',
-      caption: 'Neon Rain — cyberpunk',
+      caption: 'Neon Rain · cyberpunk',
       downloadAs: 'neon-rain.png',
     },
     {
       src: '/images/wallpapers/sunset-horizon.png',
       alt: 'Sunset Horizon wallpaper',
-      caption: 'Sunset Horizon — warm gradient',
+      caption: 'Sunset Horizon · warm gradient',
       downloadAs: 'sunset-horizon.png',
     },
     {
@@ -156,16 +124,14 @@ Pure-CSS mockups — meant as decorative illustrations of each component's vibe,
     {
       src: '/images/wallpapers/521601423_17916950979134992_992477360667174056_n.webp',
       alt: 'Tokyo Night abstract wallpaper, alternate',
-      caption: 'Tokyo Night abstract — alternate',
+      caption: 'Tokyo Night abstract · alternate',
       downloadAs: 'tokyo-night-abstract-2.webp',
     },
     {
       src: '/images/wallpapers/ChatGPT Image Dec 11, 2025, 02_03_20 AM.png',
       alt: 'Generated wallpaper, December 2025',
-      caption: 'Generated wallpaper — December 2025',
+      caption: 'Generated wallpaper · December 2025',
       downloadAs: 'generated-2025-12.png',
     },
   ]}
 />
-
-_Generated wallpapers export as 4K PNG (3840 × 2160). The Download button in the lightbox saves the original file with the filename suggested above._

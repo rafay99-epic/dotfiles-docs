@@ -2,10 +2,9 @@
 // Sidebar / mobile-nav source of truth.
 // =============================================================================
 //
-// The 4-section structure: Installing, Installation, Asking important
-// questions, Configuration, plus a Reference group for adjacent material.
-// Every entry is Zod-validated at module load so a typo in a path or icon
-// name turns into a build error instead of a runtime 404.
+// Grouped by what the reader wants to do: start, see what they get, change it,
+// look something up. Every entry is Zod-validated at module load so a typo in a
+// path or icon name turns into a build error instead of a runtime 404.
 
 import { z } from 'astro/zod';
 import { navGroupSchema, navItemSchema, type NavGroup, type NavItem } from './schemas';
@@ -14,53 +13,45 @@ const navTopSource = [{ label: 'Overview', path: '/', icon: 'home' }] as const;
 
 const navGroupsSource = [
   {
-    label: 'Installing',
+    label: 'Start',
+    icon: 'rocket',
+    path: '/install',
+    items: [
+      { label: 'Install', path: '/install', icon: 'download' },
+      { label: 'After installing', path: '/after-installing', icon: 'list-checks' },
+      { label: 'Fix a problem', path: '/fix-a-problem', icon: 'life-buoy' },
+    ],
+  },
+  {
+    label: 'What you get',
     icon: 'package',
-    path: '/installing',
+    path: '/apps',
     items: [
-      { label: 'What gets installed', path: '/installing', icon: 'boxes' },
-      { label: 'Apps & tools', path: '/installing/apps', icon: 'app-window' },
-      { label: 'Symlinks', path: '/installing/symlinks', icon: 'link' },
-      { label: 'Desktop & WM', path: '/installing/desktop', icon: 'layout-grid' },
-      { label: 'Terminal & Shell', path: '/installing/terminal', icon: 'terminal' },
+      { label: 'Apps', path: '/apps', icon: 'app-window' },
+      { label: 'Terminal', path: '/terminal', icon: 'terminal' },
+      { label: 'Windows and shortcuts', path: '/windows', icon: 'layout-grid' },
+      { label: 'macOS settings', path: '/macos', icon: 'cog' },
     ],
   },
   {
-    label: 'Installation',
-    icon: 'download',
-    path: '/installation',
-    items: [
-      { label: 'How to install', path: '/installation', icon: 'rocket' },
-      { label: 'Quick install', path: '/installation/quick', icon: 'zap' },
-      { label: 'Manual install', path: '/installation/manual', icon: 'wrench' },
-      { label: 'Portability', path: '/installation/portability', icon: 'laptop-minimal-check' },
-    ],
-  },
-  {
-    label: 'Asking important questions',
-    icon: 'help-circle',
-    path: '/questions',
-    items: [
-      { label: 'The wizard', path: '/questions', icon: 'settings-2' },
-      { label: 'Every question', path: '/questions/all', icon: 'list-checks' },
-      { label: 'Reconfigure later', path: '/questions/reconfigure', icon: 'refresh-cw' },
-    ],
-  },
-  {
-    label: 'Configuration',
+    label: 'Change it',
     icon: 'sliders-horizontal',
-    path: '/configuration',
+    path: '/settings',
     items: [
-      { label: 'Your local.env', path: '/configuration', icon: 'key-round' },
-      { label: 'Customize recipes', path: '/configuration/customize', icon: 'chef-hat' },
-      { label: 'macOS settings', path: '/configuration/macos', icon: 'cog' },
-      { label: 'Maintenance', path: '/configuration/maintenance', icon: 'refresh-cw' },
+      { label: 'Your settings', path: '/settings', icon: 'key-round' },
+      { label: 'Customize', path: '/customize', icon: 'pencil' },
+      { label: 'Update', path: '/update', icon: 'refresh-cw' },
     ],
   },
   {
     label: 'Reference',
     icon: 'book-open',
-    items: [{ label: 'Gallery', path: '/reference/gallery', icon: 'images' }],
+    path: '/commands',
+    items: [
+      { label: 'Commands', path: '/commands', icon: 'square-terminal' },
+      { label: 'How it works', path: '/how-it-works', icon: 'wrench' },
+      { label: 'Gallery', path: '/gallery', icon: 'images' },
+    ],
   },
 ] as const;
 

@@ -1,0 +1,67 @@
+---
+title: Install
+description: One command sets up a new Mac. It asks its questions in the first few minutes, then runs by itself.
+section: start
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+<CodeBlock
+  title="Paste into Terminal"
+  code="curl -fsSL https://dotfiles.rafay99.com/install.sh | bash"
+/>
+
+It clones the repo to `~/dotfiles` and runs `~/dotfiles/install.sh`. When it is done, go through [After installing](/after-installing).
+
+## Before you start
+
+- **Sign in to your Apple account**, in System Settings or the App Store. Without it the installer stops, because Xcode, TestFlight and CleanMyKeyboard come from the App Store.
+- **Have about 70 GB free**, plus room for Xcode.
+- **Plan 25 minutes** on a fast connection, plus the Xcode download. You are needed for about the first five.
+
+## What it asks
+
+First four questions. Press Enter to accept the default. Your answers are saved in [your settings](/settings).
+
+| Question            | Default               |
+| ------------------- | --------------------- |
+| Code folder         | `~/Code`              |
+| Your name, for git  | What git already uses |
+| Your email, for git | What git already uses |
+| Name for this Mac   | `Prometheus Macbook`  |
+
+Then the sign-ins, in this order:
+
+1. **GitHub**, for the private repos (loadout and FacePilot).
+2. **EnvPilot**, for saved keys and logins. You pick the project the first time. It also asks whether to replace key and login files already on this Mac. Say yes on a new Mac, and no on one you already use, because its logins can be newer.
+3. **Your Mac password**, for the apps that install system files.
+
+Those private repos and keys are mine. If you are setting up your own Mac from this repo, press <kbd>Ctrl</kbd> <kbd>C</kbd> to skip GitHub and EnvPilot.
+
+## What it does by itself
+
+1. Installs everything in the [Brewfile](/apps), plus the apps Homebrew doesn't carry.
+2. Puts your keys and logins in place.
+3. Links the dotfiles, and sets up Neovim and the AI agents.
+4. Installs Flutter, the Android SDK with two emulators, Xcode and the iOS simulator.
+5. Applies the [macOS settings](/macos).
+
+At the end it opens the sign-in pages of your saved MCP servers, asks for an EnvPilot API key for OpenCode, and prints a summary.
+
+## If it stops
+
+Run it again. It continues with the parts that are not done.
+
+<CodeBlock title="Continue" code="~/dotfiles/install.sh" />
+
+See [Fix a problem](/fix-a-problem) for specific messages.
+
+## Look before you run it
+
+<CodeBlock
+  title="Shows what it would do, changes nothing"
+  code={`git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
+~/dotfiles/install.sh --dry-run`}
+/>
+
+`--dry-run` needs git, so on a new Mac macOS first offers to install the Command Line Tools. For the other options, see [Commands](/commands#install-options).

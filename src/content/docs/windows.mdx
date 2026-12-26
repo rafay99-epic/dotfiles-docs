@@ -1,0 +1,68 @@
+---
+title: Windows and shortcuts
+description: How windows are placed, how to move between them, and the keys for each app that does it.
+section: included
+---
+
+Spaceman tiles your windows into workspaces. Rectangle and Hammerspoon cover the rest: quick halves, and moving between monitors.
+
+## Spaceman
+
+| Key                                       | What it does                            |
+| ----------------------------------------- | --------------------------------------- |
+| <kbd>⌥ 1</kbd> to <kbd>⌥ 0</kbd>          | Go to a workspace                       |
+| <kbd>⌥ ⇧ 1</kbd> to <kbd>⌥ ⇧ 0</kbd>      | Send the window to a workspace          |
+| <kbd>⌥ Tab</kbd>                          | Back to the last workspace              |
+| <kbd>⌥ H J K L</kbd>                      | Focus the window left, down, up, right  |
+| <kbd>⌥ ⇧ H J K L</kbd>                    | Move the window left, down, up, right   |
+| <kbd>⌥ &#96;</kbd> / <kbd>⌥ ⇧ &#96;</kbd> | Next / previous window                  |
+| <kbd>⌥ -</kbd> / <kbd>⌥ =</kbd>           | Make the window smaller / bigger        |
+| <kbd>⌥ /</kbd>                            | Switch between side by side and stacked |
+| <kbd>⌥ ⇧ F</kbd>                          | Full screen                             |
+
+These are [Spaceman's](https://anoma.ly/spaceman/) own defaults. The window under the pointer gets the focus.
+
+These apps always open in the same place:
+
+| Workspace | App             |
+| --------- | --------------- |
+| 1         | Brave           |
+| 2         | T3 Code         |
+| 3         | Ghostty         |
+| 4         | Chrome          |
+| 5         | WhatsApp        |
+| Floating  | System Settings |
+
+To change that, edit `spaceman/config.toml`. Find an app's id with `osascript -e 'id of app "Name"'`.
+
+## Monitors
+
+| Key                                     | What it does                              |
+| --------------------------------------- | ----------------------------------------- |
+| <kbd>⌃ ⌘ ←</kbd> / <kbd>⌃ ⌘ →</kbd>     | Focus the monitor on the left / right     |
+| <kbd>⌃ ⌘ ⇧ ←</kbd> / <kbd>⌃ ⌘ ⇧ →</kbd> | Send the window to that monitor           |
+| <kbd>⌃ ⌘ ⇧ R</kbd>                      | Reload the config, `hammerspoon/init.lua` |
+
+## Halves
+
+Rectangle asks which shortcuts you want the first time. Pick **Recommended**, or these won't work.
+
+| Key                                 | What it does           |
+| ----------------------------------- | ---------------------- |
+| <kbd>⌃ ⌥ ←</kbd> / <kbd>⌃ ⌥ →</kbd> | Left half / right half |
+| <kbd>⌃ ⌥ ⏎</kbd>                    | Fill the screen        |
+
+Its menu bar icon is hidden. Open the app again to reach its settings.
+
+## Trackpad and desktops
+
+| Gesture or key                        | What it does                                                         |
+| ------------------------------------- | -------------------------------------------------------------------- |
+| Three fingers up                      | Mission Control                                                      |
+| Four fingers down                     | The windows of the current app                                       |
+| <kbd>⌘ 1</kbd> to <kbd>⌘ 7</kbd>      | Go to that macOS desktop. Run `fix-space-hotkeys` once to turn it on |
+| <kbd>⌘</kbd> and the top right corner | Lock the screen                                                      |
+
+## Clipboard
+
+<kbd>⇧ ⌘ C</kbd> opens Maccy, with the last 999 things you copied.

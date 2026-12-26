@@ -1,0 +1,51 @@
+---
+title: macOS settings
+description: Every setting the installer changes, and how to turn off Apple Intelligence.
+section: included
+---
+
+import Callout from '../../components/Callout.astro';
+import CodeBlock from '../../components/CodeBlock.astro';
+
+The installer applies all of these without asking. To apply them again:
+
+<CodeBlock title="Only the macOS settings" code="~/dotfiles/install.sh --only=macos" />
+
+To leave one out, delete its lines in `install.d/80-macos.sh`. A few settings can only be [changed by hand](/after-installing#settings-to-change-by-hand).
+
+| Setting         | What it becomes                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Mac name        | The name you gave when [installing](/install#what-it-asks)                                                                |
+| Firewall        | On                                                                                                                        |
+| Trackpad        | Tap to click, faster pointer and scrolling, [swipes](/windows#trackpad-and-desktops)                                      |
+| Appearance      | Dark mode and dark icons                                                                                                  |
+| Window tiling   | macOS's own is off, because Spaceman and Rectangle place the windows                                                      |
+| Dock            | Hides itself at once, no recent apps, a fixed list of apps                                                                |
+| Mission Control | Desktops keep their order                                                                                                 |
+| Hot corner      | ⌘ and the top right corner locks the screen                                                                               |
+| Finder          | List view, folders first, path bar, hidden files and file extensions. Opens your home folder and searches the current one |
+| `.DS_Store`     | Not written to network or USB drives                                                                                      |
+| Screenshots     | PNG, no shadow, in `~/Pictures/Screenshots`                                                                               |
+| Menu bar        | Seconds on the clock, battery percentage, no Rectangle or keyboard icon                                                   |
+| Spotlight       | Finds apps only                                                                                                           |
+| Clipboard       | Maccy keeps the last 999 items and opens at login                                                                         |
+| Siri, True Tone | Off                                                                                                                       |
+
+<Callout type="warn" title="Three-finger drag is off">
+  macOS can't use three fingers for both dragging and swiping up.
+</Callout>
+
+The Dock's app list is replaced on every run. The old Dock is saved to your home folder first, and you can [get it back](/fix-a-problem#get-your-old-files-or-dock-back).
+
+## Apple Intelligence
+
+macOS 27 has no single switch for it, and only you can approve a profile. The installer opens one called **No Apple Intelligence**. To open it yourself:
+
+<CodeBlock
+  title="Open the profile"
+  code="open ~/dotfiles/macos/no-apple-intelligence.mobileconfig"
+/>
+
+Then go to **System Settings → General → Device Management**, open the profile and click **Install**.
+
+It turns off Writing Tools, Genmoji, Image Playground, ChatGPT, inline predictions, and the summaries in Mail, Messages, Safari, Notes and notifications. Remove the profile to turn them back on.

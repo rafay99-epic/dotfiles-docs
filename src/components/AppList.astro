@@ -1,0 +1,39 @@
+---
+// AppList.astro — every package in the Brewfile, one table per section.
+// [...slug].astro adds the same section titles to the "On this page" list.
+
+import GithubSlugger from 'github-slugger';
+import { getBrewfile } from '../lib/brewfile';
+
+const slugger = new GithubSlugger();
+const sections = (await getBrewfile()).map((s) => ({ ...s, id: slugger.slug(s.title) }));
+---
+
+{
+  sections.map(({ id, title, packages, extensions }) => (
+    <>
+      <h2 id={id}>{title}</h2>
+      <table>
+        <tbody>
+          {packages.map((p) => (
+            <tr>
+              <td class="w-2/5">{p.homepage ? <a href={p.homepage}>{p.name}</a> : p.name}</td>
+              <td>{p.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {extensions.length > 0 && (
+        <p>
+          VS Code extensions:{' '}
+          {extensions.map((name, i) => (
+            <>
+              {i > 0 && ', '}
+              <code>{name}</code>
+            </>
+          ))}
+        </p>
+      )}
+    </>
+  ))
+}

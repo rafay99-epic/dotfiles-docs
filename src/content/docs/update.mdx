@@ -1,0 +1,32 @@
+---
+title: Update
+description: One command updates the dotfiles, Homebrew, and the tools that update themselves.
+section: change
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+<CodeBlock title="Run it weekly" code="update" />
+
+| Step        | What it does                                                            |
+| ----------- | ----------------------------------------------------------------------- |
+| Dotfiles    | Pulls the latest version. Skipped if you have changes you didn't commit |
+| Homebrew    | Updates everything, installs what is new in the Brewfile, cleans up     |
+| Bun         | `bun upgrade`                                                           |
+| npm globals | `npm update -g`                                                         |
+| Claude Code | `claude update`                                                         |
+
+A tool that isn't installed is skipped.
+
+## Apply new settings
+
+`update` doesn't link new config files or change macOS settings. After pulling a version that adds some, run the installer again. It skips what is already installed.
+
+<CodeBlock title="Everything" code="~/dotfiles/install.sh" />
+
+## Find apps the Brewfile doesn't list
+
+<CodeBlock
+  title="Lists them, removes nothing"
+  code="brew bundle cleanup --file=~/dotfiles/Brewfile"
+/>

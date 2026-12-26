@@ -1,0 +1,40 @@
+---
+title: Your settings
+description: What is different on each Mac, where it is saved, and how to change it.
+section: change
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+Your answers to the installer's questions are in `~/.config/dotfiles/local.env`. The file stays outside the repo, and only you can read it.
+
+| Key              | What it is                                                     | Default               |
+| ---------------- | -------------------------------------------------------------- | --------------------- |
+| `CODE_DIR`       | Where the installer puts your repos, such as loadout           | `~/Code`              |
+| `GIT_USER_NAME`  | Your name in git commits                                       | What git already uses |
+| `GIT_USER_EMAIL` | Your email in git commits                                      | What git already uses |
+| `COMPUTER_NAME`  | The Mac's name on your network, in AirDrop and in the terminal | `Prometheus Macbook`  |
+
+The `dev` command always goes to `~/Code`, whatever `CODE_DIR` is.
+
+## Change an answer
+
+<CodeBlock title="Ask the questions again" code="~/dotfiles/install.sh --reconfigure" />
+
+Your current answers are the defaults, so press Enter to keep one. The installer then runs all its parts again, and skips what is already installed.
+
+To change only the Mac's name, edit the file and apply it:
+
+<CodeBlock
+  title="Rename this Mac"
+  code={`open -e ~/.config/dotfiles/local.env
+~/dotfiles/install.sh --only=macos`}
+/>
+
+## Other files that stay on this Mac
+
+| File                                    | What goes in it                                               |
+| --------------------------------------- | ------------------------------------------------------------- |
+| `~/.gitconfig.local`                    | Your git name and email. Add a work email or signing key here |
+| `~/.config/dotfiles/aliases.local.sh`   | Your own Zsh shortcuts, such as one per project               |
+| `~/.config/dotfiles/aliases.local.fish` | The same for Fish                                             |

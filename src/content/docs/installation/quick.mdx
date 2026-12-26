@@ -26,8 +26,9 @@ Paste one command into Terminal. It clones the repo to `~/dotfiles`, then hands 
 1. **Prereqs check** — confirms macOS, prompts to install Xcode Command Line Tools if missing.
 2. **First-run config wizard** — asks ~7 questions (code directory, git identity, NAS yes/no, Time Machine, auto-sort Downloads, archive-project) and writes your answers to `~/.config/dotfiles/local.env`. Your personal values stay on your machine, never in the repo.
 3. **Module picker** — the default selection is "symlinks only" on first run. Pick the rest with the arrow keys.
-4. **Each selected module runs** — modules whose feature you said "no" to in the wizard skip themselves silently.
-5. **Summary** — what was installed, what was already up to date, what (if anything) errored.
+4. **Passwords and sign-ins** — your Mac password, GitHub, EnvPilot and the App Store, all before the long downloads. Say yes to "walk away" and it runs alone until the end.
+5. **Each selected module runs** — modules whose feature you said "no" to in the wizard skip themselves silently.
+6. **Summary** — what was installed, what was already up to date, and how to fix anything that failed.
 
 <Callout type="warn" title="The wizard only prompts on the FIRST install">
   Once `~/.config/dotfiles/local.env` exists, re-running `./install.sh` loads it silently (one

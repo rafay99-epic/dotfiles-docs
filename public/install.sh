@@ -24,10 +24,16 @@ echo -e "${BOLD}╰────────────────────�
 echo ""
 
 # ── Require git ───────────────────────────────────────────────────────────────
-if ! command -v git &>/dev/null; then
-  echo -e "  ${YELLOW}git not found. Install Xcode Command Line Tools first:${RESET}"
-  echo -e "  xcode-select --install"
-  exit 1
+# A new Mac has a `git` command that only opens the Command Line Tools
+# installer, so check for the tools themselves.
+if ! xcode-select -p &>/dev/null; then
+  xcode-select --install 2>/dev/null || true
+  echo -e "  ${YELLOW}Click Install in the window that opened. Press Enter here when it is done.${RESET}"
+  read -r </dev/tty
+  if ! xcode-select -p &>/dev/null; then
+    echo -e "  ${YELLOW}Command Line Tools are still missing. Run this command again once they are installed.${RESET}"
+    exit 1
+  fi
 fi
 
 # ── Clone or update ───────────────────────────────────────────────────────────
@@ -43,4 +49,5 @@ echo -e "  ${GREEN}✓${RESET}  Repo ready at ~/dotfiles"
 echo ""
 
 # ── Hand off to install.sh ────────────────────────────────────────────────────
-bash "$TARGET/install.sh"
+# Our stdin is this script, not the keyboard, so give the installer the terminal.
+bash "$TARGET/install.sh" </dev/tty

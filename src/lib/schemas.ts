@@ -3,7 +3,7 @@
 // =============================================================================
 //
 // Every data structure that crosses a boundary — frontmatter, the nav config,
-// the search-index endpoint, component props that take rich data — declares
+// the search index, component props that take rich data — declares
 // its Zod schema here and exports both the schema and the inferred TS type.
 //
 // Components/pages then import the inferred type for build-time type safety
@@ -11,6 +11,7 @@
 // or future authoring mistakes.
 
 import { z } from 'astro/zod';
+import { TASK_NAMES } from './shortcuts';
 
 // ── Doc sections ────────────────────────────────────────────────────────────
 /** Closed set of top-level documentation sections. Add a new one here
@@ -32,17 +33,10 @@ export const docFrontmatterSchema = z.object({
   order: z.number().int().nonnegative().default(100),
   /** Hide from sidebar but keep the page reachable by URL. */
   hidden: z.boolean().default(false),
+  /** Puts the keyboard and its screen on the page, with these tabs. */
+  keyboard: z.array(z.enum(TASK_NAMES)).min(1).optional(),
 });
 export type DocFrontmatter = z.infer<typeof docFrontmatterSchema>;
-
-// ── Lucide icon names ───────────────────────────────────────────────────────
-/** Lucide icon name without the `lucide:` prefix. Stored as a branded string
- *  so we can later swap in a literal-union of every Lucide name if we want
- *  exhaustive coverage — for now `string` keeps the schema permissive. */
-export const lucideIconNameSchema = z.string().regex(/^[a-z0-9-]+$/, {
-  message: 'Lucide icon names are kebab-case ASCII',
-});
-export type LucideIconName = z.infer<typeof lucideIconNameSchema>;
 
 // ── Navigation ──────────────────────────────────────────────────────────────
 /** Clean URL — must start with `/`, no `.html`, no trailing slash. */
@@ -58,39 +52,25 @@ export const navItemSchema = z.object({
   label: z.string().min(1),
   /** Clean URL — must match what [...slug].astro renders. */
   path: cleanPathSchema,
-  /** Lucide icon name (without the `lucide:` prefix). */
-  icon: lucideIconNameSchema,
 });
 export type NavItem = z.infer<typeof navItemSchema>;
 
 export const navGroupSchema = z.object({
   /** Section header in the sidebar. */
   label: z.string().min(1),
-  /** Lucide icon for the section header. */
-  icon: lucideIconNameSchema,
-  /** Optional landing path for the section. */
-  path: cleanPathSchema.optional(),
   /** Pages under this section. */
   items: z.array(navItemSchema).min(1),
 });
 export type NavGroup = z.infer<typeof navGroupSchema>;
 
 // ── Search index ────────────────────────────────────────────────────────────
-export const searchKindSchema = z.enum(['page', 'section']);
-export type SearchKind = z.infer<typeof searchKindSchema>;
-
-/** One entry in `/search-index.json` — the shape the Cmd+K palette reads. */
-export const searchEntrySchema = z.object({
-  title: z.string().min(1),
-  url: cleanPathSchema,
-  /** Section label shown in the meta row + scored against. */
-  page: z.string(),
-  /** Short blurb — scored against. */
-  snippet: z.string(),
-  /** 'page' renders a file glyph; 'section' a hash glyph. */
-  kind: searchKindSchema,
+/** `/search-index.json`: names the search palette matches before it asks
+ *  Pagefind for the full text. */
+export const searchIndexSchema = z.object({
+  pages: z.array(z.object({ group: z.string(), title: z.string().min(1), url: cleanPathSchema })),
+  apps: z.array(z.string().min(1)),
 });
-export type SearchEntry = z.infer<typeof searchEntrySchema>;
+export type SearchIndex = z.infer<typeof searchIndexSchema>;
 
 // ── Gallery image (Lightbox component) ──────────────────────────────────────
 export const galleryImageSchema = z.object({

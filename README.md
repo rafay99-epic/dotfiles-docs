@@ -13,7 +13,7 @@ The curl one-liner (`curl -fsSL https://dotfiles.rafay99.com/install.sh | bash`)
 |                 |                                                                                                            |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
 | Framework       | [Astro 6](https://astro.build)                                                                             |
-| Styling         | [Tailwind 4](https://tailwindcss.com) (CSS-first, `@theme` tokens)                                         |
+| Styling         | [Tailwind 4](https://tailwindcss.com) (CSS-first, tokens and shared classes in `global.css`)               |
 | Content         | MDX via [`@astrojs/mdx`](https://docs.astro.build/en/guides/integrations-guide/mdx/) + content collections |
 | Icons           | [astro-icon](https://github.com/natemoo-re/astro-icon) with [Lucide](https://lucide.dev)                   |
 | Highlighting    | [Shiki](https://shiki.style/) (`tokyo-night` theme)                                                        |
@@ -32,6 +32,7 @@ bun run build        # production build → dist/  (prebuild bundles the wallpap
 bun run preview      # preview the built site locally
 bun run check        # astro check — type-check every .astro / .mdx
 bun run typecheck    # astro sync && tsc --noEmit  (CI-friendly form)
+bun test             # the desktop behind the keyboard
 bun run format       # write Prettier formatting
 bun run format:check # check without writing
 ```
@@ -49,37 +50,34 @@ dotfiles-docs/
 │   ├── install.sh                # bootstrap that clones dotfiles + runs orchestrator
 │   └── images/                   # static assets at /images/* (wallpapers, screenshots)
 └── src/
-    ├── styles/global.css         # Tokyo Night palette + base styles
+    ├── styles/global.css         # the whole look: colours, keyboard, docs text
     ├── lib/
-    │   ├── schemas.ts            # central Zod schemas — single source of truth
-    │   ├── nav.ts                # sidebar source of truth (runtime-validated)
+    │   ├── shortcuts.ts          # every shortcut the keyboard knows
+    │   ├── schemas.ts            # central Zod schemas
+    │   ├── nav.ts                # the menu
     │   ├── brewfile.ts           # downloads the dotfiles Brewfile + descriptions
-    │   └── headings.ts           # extract TOC entries from raw MDX body
+    │   └── headings.ts           # "On this page" entries from the raw MDX
+    ├── scripts/                  # what runs in the browser, plain TypeScript
+    │   ├── keyboard.ts           # keys, readout, practice mode
+    │   ├── desktop-model.ts      # the small desktop, without any drawing (tested)
+    │   ├── desktop-view.ts       # draws it
+    │   ├── search.ts             # ⌘K
+    │   └── apps.ts · timeline.ts · checklist.ts · copy.ts · dom.ts
     ├── content.config.ts         # docs collection schema (from schemas.ts)
     ├── content/docs/             # one MDX file per page: install.mdx → /install
     ├── layouts/
-    │   ├── BaseLayout.astro      # head + theme + search palette mount
-    │   ├── HomeLayout.astro      # landing page chrome
-    │   └── DocLayout.astro       # sidebar + content + TOC + prev/next pager
-    ├── components/
-    │   ├── Sidebar.astro         # collapsible left rail
-    │   ├── MobileHeader.astro / MobileNav.astro
-    │   ├── Toc.astro             # right-rail "On this page" + scroll-spy
-    │   ├── SearchPalette.astro   # ⌘K / Ctrl+K / "/" search
-    │   ├── Callout.astro         # info / warn / danger / success for MDX
-    │   ├── CodeBlock.astro       # Shiki-highlighted code + Copy button
-    │   ├── Lightbox.astro        # gallery viewer + download button
-    │   ├── AppList.astro         # the Apps page's tables, from the Brewfile
-    │   ├── BackToTop.astro
-    │   └── Footer.astro
+    │   ├── BaseLayout.astro      # head, header, search, footer
+    │   └── DocLayout.astro       # menu + text + rail
+    ├── components/               # Keyboard, Screen, Keys, AppList, InstallTimeline, …
     └── pages/
-        ├── index.astro            # landing
-        └── [...slug].astro        # catch-all → renders any MDX entry
+        ├── index.astro           # home
+        ├── search-index.json.ts  # page and app names for ⌘K
+        └── [...slug].astro       # renders every MDX page
 ```
 
 ## The menu
 
-`src/lib/nav.ts` is the menu, the order of the previous/next links and the cards on the home page. The groups follow what the reader wants to do:
+`src/lib/nav.ts` is the menu, the order of the previous/next links and the page list on the home page. The groups follow what the reader wants to do:
 
 1. **Start**: install, what to do afterwards, fix a problem.
 2. **What you get**: apps, terminal, windows, macOS settings.
@@ -89,6 +87,14 @@ dotfiles-docs/
 To add a page, put an `.mdx` file in `src/content/docs/`, then add it to `nav.ts`. When you rename or remove one, add a redirect to `vercel.json`.
 
 Keep each page in the same shape: a short title, one line on what the page is for, the command, then the details.
+
+## The keyboard
+
+Home, Windows and Terminal have a keyboard and a small desktop that reacts to it. A docs page gets them with `keyboard: [Windows, Halves]` in its frontmatter, where the names are tabs from `src/lib/shortcuts.ts`.
+
+Write keys in the docs as `<Keys k="⌥ ⇧ F" />`. If the page has the keyboard and `shortcuts.ts` knows the shortcut, readers can click it to try it. `bun test` checks that every shortcut does something on the desktop.
+
+When a shortcut changes in the dotfiles repo, change it in `shortcuts.ts` and in the table on its page.
 
 ## The Apps page
 

@@ -1,99 +1,42 @@
 ---
-// Toc.astro — "On this page" right-rail TOC.
-// Visible on xl+ screens; hidden on smaller viewports (where the prose itself
-// takes the full main column). Scroll-spy highlights the active section.
+// Toc.astro — "On this page", next to the text. The current section is white.
 
 import type { DocHeading } from '../lib/headings';
 
 interface Props {
   headings: DocHeading[];
 }
-
 const { headings } = Astro.props;
-// Only show h2 / h3 — deeper levels (h4+) would crowd the rail.
-const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-{
-  items.length > 0 && (
-    <aside class="toc" aria-label="On this page">
-      <div class="toc-label">On this page</div>
-      <nav>
-        <ul class="toc-list">
-          {items.map((h) => (
-            <li class={`toc-item toc-depth-${h.depth}`}>
-              <a href={`#${h.slug}`} data-toc-slug={h.slug}>
-                {h.text}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </aside>
-  )
-}
-
-<script is:inline>
-  // Scroll-spy — highlight whichever heading is currently top-most in view.
-  // Re-runs on every astro:page-load so view-transition swaps re-bind to the
-  // new page's headings.
-  function initToc() {
-    const links = document.querySelectorAll('.toc a[data-toc-slug]');
-    if (!links.length) return;
-
-    const bySlug = new Map();
-    links.forEach((a) => bySlug.set(a.getAttribute('data-toc-slug'), a));
-
-    // Observe every heading we have a TOC entry for.
-    const targets = [];
-    bySlug.forEach((_a, slug) => {
-      const el = document.getElementById(slug);
-      if (el) targets.push(el);
-    });
-
-    if (!targets.length) return;
-
-    function setActive(slug) {
-      links.forEach((a) => a.classList.toggle('active', a.getAttribute('data-toc-slug') === slug));
-    }
-
-    // IntersectionObserver-based active tracking. Trigger zone is the top
-    // third of the viewport so the active heading matches what the reader
-    // is actually looking at.
-    let lastActive = null;
-    const io = new IntersectionObserver(
-      (entries) => {
-        // Of the headings currently intersecting, the top-most wins.
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .map((e) => e.target)
-          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-        if (visible[0]) {
-          const slug = visible[0].id;
-          if (slug !== lastActive) {
-            lastActive = slug;
-            setActive(slug);
-          }
-        }
-      },
-      { rootMargin: '-80px 0px -66% 0px', threshold: [0, 1] },
-    );
-
-    targets.forEach((t) => io.observe(t));
-
-    // Smooth-scroll without losing the # in the URL.
-    links.forEach((a) => {
-      a.addEventListener('click', (e) => {
-        const slug = a.getAttribute('data-toc-slug');
-        const target = document.getElementById(slug);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', '#' + slug);
-        }
-      });
-    });
+<nav class="toc" aria-label="On this page">
+  <h2>On this page</h2>
+  {
+    headings.map((h) => (
+      <a href={`#${h.slug}`} class={h.depth === 3 ? 'sub' : undefined}>
+        {h.text}
+      </a>
+    ))
   }
-  initToc();
-  document.addEventListener('astro:page-load', initToc);
+</nav>
+
+<script>
+  import { onEveryPage } from '../scripts/dom';
+
+  let sections: { heading: HTMLElement; links: HTMLAnchorElement[] }[] = [];
+  /** The current section is the last one whose heading is at the top or above it. */
+  function mark(): void {
+    const current = sections.findLast((s) => s.heading.getBoundingClientRect().top < 120);
+    for (const s of sections) {
+      for (const a of s.links) a.classList.toggle('active', s === current);
+    }
+  }
+  onEveryPage(() => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+    sections = [...document.querySelectorAll<HTMLElement>('article :is(h2, h3)[id]')]
+      .map((heading) => ({ heading, links: links.filter((a) => a.hash === `#${heading.id}`) }))
+      .filter((s) => s.links.length > 0);
+    mark();
+  });
+  window.addEventListener('scroll', mark, { passive: true });
 </script>

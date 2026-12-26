@@ -14,20 +14,19 @@ export interface BrewPackage {
   name: string;
   description: string;
   homepage: string | null;
+  /** Its line in the Brewfile, without the comment. */
+  line: string;
 }
 
 export interface BrewSection {
   title: string;
   packages: BrewPackage[];
-  /** VS Code extension ids, listed after the packages. */
-  extensions: string[];
 }
 
-type Kind = 'brew' | 'cask';
+type Kind = 'brew' | 'cask' | 'vscode';
 
 const SECTION = /^# ── (.+?) ─+$/;
-const PACKAGE = /^(brew|cask) +"([^"]+)"[^#]*(?:# *(.*))?$/;
-const EXTENSION = /^vscode +"([^"]+)"/;
+const PACKAGE = /^((brew|cask|vscode) +"([^"]+)"[^#]*?) *(?:# *(.*))?$/;
 
 async function getText(url: string): Promise<string | null> {
   try {
@@ -38,8 +37,14 @@ async function getText(url: string): Promise<string | null> {
   }
 }
 
+type Details = Pick<BrewPackage, 'description' | 'homepage'>;
+
 /** Description and homepage, from Homebrew's API or the tap's Ruby file. */
-async function lookUp(kind: Kind, fullName: string): Promise<Omit<BrewPackage, 'name'> | null> {
+async function lookUp(kind: Kind, fullName: string): Promise<Details | null> {
+  if (kind === 'vscode') {
+    const homepage = `https://marketplace.visualstudio.com/items?itemName=${fullName}`;
+    return { description: 'VS Code extension', homepage };
+  }
   const [owner, tap, name] = fullName.split('/');
   if (owner && tap && name) {
     const folder = kind === 'cask' ? 'Casks' : 'Formula';
@@ -61,23 +66,20 @@ async function load(): Promise<BrewSection[]> {
   const brewfile = await getText(BREWFILE_URL);
   if (brewfile === null) throw new Error(`Could not download ${BREWFILE_URL}`);
 
-  const sections: { title: string; packages: Promise<BrewPackage>[]; extensions: string[] }[] = [];
-  for (const line of brewfile.split('\n')) {
-    const title = SECTION.exec(line)?.[1];
-    if (title) sections.push({ title, packages: [], extensions: [] });
+  const sections: { title: string; packages: Promise<BrewPackage>[] }[] = [];
+  for (const row of brewfile.split('\n')) {
+    const title = SECTION.exec(row)?.[1];
+    if (title) sections.push({ title, packages: [] });
 
-    const section = sections.at(-1);
-    const extension = EXTENSION.exec(line)?.[1];
-    if (extension) section?.extensions.push(extension);
-
-    const [, kind, fullName, comment = ''] = PACKAGE.exec(line) ?? [];
-    if (!kind || !fullName) continue;
-    section?.packages.push(
+    const [, line, kind, fullName, comment = ''] = PACKAGE.exec(row) ?? [];
+    if (!line || !kind || !fullName) continue;
+    sections.at(-1)?.packages.push(
       lookUp(kind as Kind, fullName).then((found) => ({
         name: fullName.split('/').at(-1) ?? fullName,
         // The Brewfile's own comment, without its [signin] / [password] tag.
         description: found?.description || comment.replace(/\[\w+\] */, ''),
         homepage: found?.homepage ?? null,
+        line,
       })),
     );
   }

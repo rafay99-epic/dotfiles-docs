@@ -1,0 +1,42 @@
+---
+// Keys.astro — keys drawn as keycaps, for MDX: <Keys k="⌥ ⇧ F" />
+//
+// Several keys share the modifiers: <Keys k="⌥ H J K L" />. On a page with the
+// keyboard, each shortcut the site knows can be clicked to try it.
+
+import { comboSymbols, findShortcut, keyFace, parseKeys } from '../lib/shortcuts';
+import { isSymbol } from '../scripts/dom';
+
+interface Props {
+  k: string;
+}
+
+const { combo, keys } = parseKeys(Astro.props.k);
+const modifiers = comboSymbols(combo);
+const caps = (faces: string[]) =>
+  faces.map((face) => ({ face, class: isSymbol(face) ? 'sy' : undefined }));
+/** One key: the whole shortcut is the target. Several: each key is its own. */
+const [only] = keys.length === 1 ? keys : [];
+const tryIt = (key: string) => (findShortcut(combo, key) ? `${combo}.${key}` : undefined);
+---
+
+{
+  only !== undefined ? (
+    <span class="keys" data-try={tryIt(only)}>
+      {caps([...modifiers, keyFace(only)]).map((c) => (
+        <kbd class={c.class}>{c.face}</kbd>
+      ))}
+    </span>
+  ) : (
+    <span class="keys">
+      {caps(modifiers).map((c) => (
+        <kbd class={c.class}>{c.face}</kbd>
+      ))}
+      {keys.map((key) => (
+        <span data-try={tryIt(key)}>
+          <kbd class={isSymbol(keyFace(key)) ? 'sy' : undefined}>{keyFace(key)}</kbd>
+        </span>
+      ))}
+    </span>
+  )
+}

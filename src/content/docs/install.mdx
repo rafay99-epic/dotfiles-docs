@@ -5,6 +5,7 @@ section: start
 ---
 
 import CodeBlock from '../../components/CodeBlock.astro';
+import InstallTimeline from '../../components/InstallTimeline.astro';
 
 <CodeBlock
   title="Paste into Terminal"
@@ -15,9 +16,13 @@ It clones the repo to `~/dotfiles` and runs `~/dotfiles/install.sh`. When it is 
 
 ## Before you start
 
-- **Sign in to your Apple account**, in System Settings or the App Store. Without it the installer stops, because Xcode, TestFlight and CleanMyKeyboard come from the App Store.
-- **Have about 70 GB free**, plus room for Xcode.
-- **Plan 25 minutes** on a fast connection, plus the Xcode download. You are needed for about the first five.
+- [ ] **Sign in to your Apple account**, in System Settings or the App Store. Without it the installer stops, because Xcode, TestFlight and CleanMyKeyboard come from the App Store.
+- [ ] **Have about 70 GB free**, plus room for Xcode.
+- [ ] **Plan 25 minutes** on a fast connection, plus the Xcode download. You are needed for about the first five.
+
+## What happens when
+
+<InstallTimeline />
 
 ## What it asks
 
@@ -36,7 +41,7 @@ Then the sign-ins, in this order:
 2. **EnvPilot**, for saved keys and logins. You pick the project the first time. It also asks whether to replace key and login files already on this Mac. Say yes on a new Mac, and no on one you already use, because its logins can be newer.
 3. **Your Mac password**, for the apps that install system files.
 
-Those private repos and keys are mine. If you are setting up your own Mac from this repo, press <kbd>Ctrl</kbd> <kbd>C</kbd> to skip GitHub and EnvPilot.
+Those private repos and keys are mine. If you are setting up your own Mac from this repo, press <Keys k="⌃ C" /> to skip GitHub and EnvPilot.
 
 ## What it does by itself
 

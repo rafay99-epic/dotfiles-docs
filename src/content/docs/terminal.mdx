@@ -2,28 +2,29 @@
 title: Terminal
 description: Ghostty, the Zsh and Fish shells, and the Starship prompt, with every shortcut worth knowing.
 section: included
+keyboard: [Terminal, Shell]
 ---
 
 Zsh and Fish share the same prompt, shortcuts and tools, so you can switch at any time.
 
 ## Ghostty shortcuts
 
-| Key                                              | What it does                                   |
-| ------------------------------------------------ | ---------------------------------------------- |
-| <kbd>⌘ &#96;</kbd>                               | Drop-down terminal, from any app               |
-| <kbd>⌘ T</kbd> / <kbd>⌘ W</kbd>                  | New tab / close tab or split                   |
-| <kbd>⌘ ⇧ ]</kbd> / <kbd>⌘ ⇧ [</kbd>              | Next / previous tab                            |
-| <kbd>⌘ D</kbd> / <kbd>⌘ ⇧ D</kbd>                | Split right / split down                       |
-| <kbd>⌘ ⌥ H J K L</kbd>                           | Move between splits                            |
-| <kbd>⌘ ⇧ P</kbd>                                 | Search every Ghostty action                    |
-| <kbd>⌘ ↑</kbd> / <kbd>⌘ ↓</kbd>                  | Jump to the previous / next prompt             |
-| <kbd>⌘ K</kbd>                                   | Clear the screen                               |
-| <kbd>⌘ ⇧ S</kbd> / <kbd>⌘ ⇧ Y</kbd>              | Open the screen / the selection in your editor |
-| <kbd>⌘ =</kbd> / <kbd>⌘ -</kbd> / <kbd>⌘ 0</kbd> | Bigger, smaller, normal text                   |
-| <kbd>⌘ ⏎</kbd>                                   | Full screen                                    |
-| <kbd>⌘ ,</kbd> / <kbd>⌘ ⇧ R</kbd>                | Open the config / reload it                    |
+| Key                                                    | What it does                                   |
+| ------------------------------------------------------ | ---------------------------------------------- |
+| <Keys k="⌘ `" />                                       | Drop-down terminal, from any app               |
+| <Keys k="⌘ T" /> / <Keys k="⌘ W" />                    | New tab / close tab or split                   |
+| <Keys k="⌘ ⇧ ]" /> / <Keys k="⌘ ⇧ [" />                | Next / previous tab                            |
+| <Keys k="⌘ D" /> / <Keys k="⌘ ⇧ D" />                  | Split right / split down                       |
+| <Keys k="⌘ ⌥ H J K L" />                               | Move between splits                            |
+| <Keys k="⌘ ⇧ P" />                                     | Search every Ghostty action                    |
+| <Keys k="⌘ ↑" /> / <Keys k="⌘ ↓" />                    | Jump to the previous / next prompt             |
+| <Keys k="⌘ K" />                                       | Clear the screen                               |
+| <Keys k="⌘ ⇧ S" /> / <Keys k="⌘ ⇧ Y" />                | Open the screen / the selection in your editor |
+| <Keys k="⌘ =" /> / <Keys k="⌘ -" /> / <Keys k="⌘ 0" /> | Bigger, smaller, normal text                   |
+| <Keys k="⌘ ⏎" />                                       | Full screen                                    |
+| <Keys k="⌘ ," /> / <Keys k="⌘ ⇧ R" />                  | Open the config / reload it                    |
 
-Selecting text copies it, and a right-click pastes. To paste an image into Claude Code, press <kbd>Ctrl</kbd> <kbd>V</kbd>. macOS notifies you when a command that took over 10 seconds finishes in another tab.
+Selecting text copies it, and a right-click pastes. To paste an image into Claude Code, press <Keys k="⌃ V" />. macOS notifies you when a command that took over 10 seconds finishes in another tab.
 
 Theme, font and size are in `ghostty/config`.
 
@@ -31,26 +32,26 @@ Theme, font and size are in `ghostty/config`.
 
 `cd` remembers the folders you visit, so part of a name is enough.
 
-| Command              | What it does                                        |
-| -------------------- | --------------------------------------------------- |
-| `cd lumo`            | Jump to the best match for "lumo"                   |
-| `cd code lumo`       | Jump to a path that contains both                   |
-| `cdi`                | Pick from a list                                    |
-| `..`                 | Go up one folder                                    |
-| `cd -`               | Go back                                             |
-| `zoxide remove PATH` | Forget a folder you moved or deleted                |
-| `dev NAME`           | Go to `~/Code/NAME`, with <kbd>Tab</kbd> completion |
+| Command              | What it does                                          |
+| -------------------- | ----------------------------------------------------- |
+| `cd lumo`            | Jump to the best match for "lumo"                     |
+| `cd code lumo`       | Jump to a path that contains both                     |
+| `cdi`                | Pick from a list                                      |
+| `..`                 | Go up one folder                                      |
+| `cd -`               | Go back                                               |
+| `zoxide remove PATH` | Forget a folder you moved or deleted                  |
+| `dev NAME`           | Go to `~/Code/NAME`, with <Keys k="Tab" /> completion |
 
 ## Type less
 
-| Key                          | What it does                                         |
-| ---------------------------- | ---------------------------------------------------- |
-| <kbd>Ctrl</kbd> <kbd>R</kbd> | Search your history with Atuin. It stays on this Mac |
-| <kbd>Ctrl</kbd> <kbd>F</kbd> | Accept the grey suggestion                           |
-| <kbd>Tab</kbd>               | Pick a completion, with a preview of the file (Zsh)  |
-| <kbd>↑</kbd> / <kbd>↓</kbd>  | Older / newer commands that contain what you typed   |
+| Key                             | What it does                                         |
+| ------------------------------- | ---------------------------------------------------- |
+| <Keys k="⌃ R" />                | Search your history with Atuin. It stays on this Mac |
+| <Keys k="⌃ F" />                | Accept the grey suggestion                           |
+| <Keys k="Tab" />                | Pick a completion, with a preview of the file (Zsh)  |
+| <Keys k="↑" /> / <Keys k="↓" /> | Older / newer commands that contain what you typed   |
 
-In Zsh, put a space in front of a command to keep it out of the history that <kbd>↑</kbd> uses.
+In Zsh, put a space in front of a command to keep it out of the history that <Keys k="↑" /> uses.
 
 Commands that set a variable with TOKEN, SECRET, KEY or PASSWORD in its name are not saved in Atuin's history.
 

@@ -1,56 +1,48 @@
 // =============================================================================
-// Sidebar / mobile-nav source of truth.
+// The menu: sidebar, home page, search palette and prev/next links.
 // =============================================================================
 //
 // Grouped by what the reader wants to do: start, see what they get, change it,
 // look something up. Every entry is Zod-validated at module load so a typo in a
-// path or icon name turns into a build error instead of a runtime 404.
+// path turns into a build error instead of a runtime 404.
 
 import { z } from 'astro/zod';
 import { navGroupSchema, navItemSchema, type NavGroup, type NavItem } from './schemas';
 
-const navTopSource = [{ label: 'Overview', path: '/', icon: 'home' }] as const;
+const navTopSource = [{ label: 'Overview', path: '/' }] as const;
 
 const navGroupsSource = [
   {
     label: 'Start',
-    icon: 'rocket',
-    path: '/install',
     items: [
-      { label: 'Install', path: '/install', icon: 'download' },
-      { label: 'After installing', path: '/after-installing', icon: 'list-checks' },
-      { label: 'Fix a problem', path: '/fix-a-problem', icon: 'life-buoy' },
+      { label: 'Install', path: '/install' },
+      { label: 'After installing', path: '/after-installing' },
+      { label: 'Fix a problem', path: '/fix-a-problem' },
     ],
   },
   {
     label: 'What you get',
-    icon: 'package',
-    path: '/apps',
     items: [
-      { label: 'Apps', path: '/apps', icon: 'app-window' },
-      { label: 'Terminal', path: '/terminal', icon: 'terminal' },
-      { label: 'Windows and shortcuts', path: '/windows', icon: 'layout-grid' },
-      { label: 'macOS settings', path: '/macos', icon: 'cog' },
+      { label: 'Apps', path: '/apps' },
+      { label: 'Terminal', path: '/terminal' },
+      { label: 'Windows and shortcuts', path: '/windows' },
+      { label: 'macOS settings', path: '/macos' },
     ],
   },
   {
     label: 'Change it',
-    icon: 'sliders-horizontal',
-    path: '/settings',
     items: [
-      { label: 'Your settings', path: '/settings', icon: 'key-round' },
-      { label: 'Customize', path: '/customize', icon: 'pencil' },
-      { label: 'Update', path: '/update', icon: 'refresh-cw' },
+      { label: 'Your settings', path: '/settings' },
+      { label: 'Customize', path: '/customize' },
+      { label: 'Update', path: '/update' },
     ],
   },
   {
     label: 'Reference',
-    icon: 'book-open',
-    path: '/commands',
     items: [
-      { label: 'Commands', path: '/commands', icon: 'square-terminal' },
-      { label: 'How it works', path: '/how-it-works', icon: 'wrench' },
-      { label: 'Gallery', path: '/gallery', icon: 'images' },
+      { label: 'Commands', path: '/commands' },
+      { label: 'How it works', path: '/how-it-works' },
+      { label: 'Gallery', path: '/gallery' },
     ],
   },
 ] as const;

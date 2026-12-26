@@ -1,0 +1,18 @@
+---
+// PageList.astro — every page, one column per menu group.
+
+import { navGroups } from '../lib/nav';
+---
+
+<nav class="pages" aria-label="All pages">
+  {
+    navGroups.map((group) => (
+      <div>
+        <h2>{group.label}</h2>
+        {group.items.map((item) => (
+          <a href={item.path}>{item.label}</a>
+        ))}
+      </div>
+    ))
+  }
+</nav>

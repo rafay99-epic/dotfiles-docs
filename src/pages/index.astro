@@ -1,122 +1,32 @@
 ---
-import HomeLayout from '../layouts/HomeLayout.astro';
-import { Icon } from 'astro-icon/components';
-import { navGroups } from '../lib/nav';
+// The home page: the install command, and a keyboard to try the shortcuts on.
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Keyboard from '../components/Keyboard.astro';
+import PageList from '../components/PageList.astro';
+import Screen from '../components/Screen.astro';
+import { TASK_NAMES } from '../lib/shortcuts';
+
+const command = 'curl -fsSL https://dotfiles.rafay99.com/install.sh | bash';
 ---
 
-<HomeLayout
-  title="Prometheus Dotfiles"
-  description="One command sets up a new Mac: apps, terminal, tiling windows, macOS settings and your keys. Tokyo Night themed."
->
-  {/* Hero */}
-  <section class="mb-16">
-    <h1 class="text-4xl lg:text-5xl font-bold text-tn-fg leading-tight mb-4">
-      Tokyo Night
-      <span class="text-tn-blue">macOS dotfiles</span>
-    </h1>
-    <p class="text-tn-sub text-lg leading-relaxed mb-6 max-w-2xl">
-      One command sets up a new Mac: apps, terminal, tiling windows, macOS settings and your keys.
-      It asks its questions in the first few minutes, then runs by itself.
-    </p>
-
-    <div class="flex flex-wrap items-center gap-3 mb-2">
-      <a
-        href="/install"
-        class="inline-flex items-center gap-2 bg-tn-blue text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:opacity-90 transition-opacity no-underline"
-      >
-        Install
-        <Icon name="lucide:arrow-right" class="w-4 h-4" />
-      </a>
-      <a
-        href="https://github.com/rafay99-epic/dotfiles"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 bg-tn-bg2 border border-tn-border text-tn-fg font-semibold text-sm px-5 py-2.5 rounded-lg hover:border-tn-blue/50 transition-colors no-underline"
-      >
-        <Icon name="lucide:github" class="w-4 h-4" />
-        View on GitHub
-      </a>
-    </div>
-
-    <p class="text-tn-sub text-sm mt-6">Paste into Terminal:</p>
-    <div class="code-block-wrap mt-2 max-w-2xl">
-      <div class="code-header">
-        <span class="text-tn-sub text-xs">bash</span>
-        <button
-          class="copy-btn"
-          data-code="curl -fsSL https://dotfiles.rafay99.com/install.sh | bash">Copy</button
-        >
+<BaseLayout title="Prometheus Dotfiles">
+  <main id="main" tabindex="-1" data-board={TASK_NAMES.join(',')}>
+    <div class="hero">
+      <div>
+        <h1>A Mac you run from the keyboard</h1>
+        <div class="run">
+          {/* On a phone it breaks between the parts of the address. */}
+          <code>curl -fsSL https://<wbr />dotfiles.rafay99.com/<wbr />install.sh | bash</code>
+          <button type="button" class="copy" data-copy={command}>Copy</button>
+        </div>
+        <p>25 minutes, plus the Xcode download. You're needed for the first five.</p>
       </div>
-      <pre
-        class="code-body"><span class="text-tn-blue">curl</span> -fsSL https://dotfiles.rafay99.com/install.sh <span class="text-tn-sub">|</span> <span class="text-tn-green">bash</span></pre>
+      <Screen />
     </div>
-  </section>
-
-  {/* One card per menu group */}
-  <section class="mb-16">
-    <h2 class="section-title">Documentation</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {
-        navGroups
-          .filter((g) => g.path)
-          .map((g) => (
-            <a
-              href={g.path}
-              class="tool-card bg-tn-bg2 border border-tn-border rounded-xl p-5 flex gap-4 items-start hover:border-tn-blue/50"
-            >
-              <div class="w-10 h-10 rounded-lg bg-tn-bg3 flex items-center justify-center shrink-0">
-                <Icon name={`lucide:${g.icon}`} class="w-5 h-5 text-tn-blue" />
-              </div>
-              <div>
-                <div class="font-semibold text-tn-fg mb-1">{g.label}</div>
-                <div class="text-tn-sub text-sm leading-relaxed">
-                  {g.items.map((i) => i.label).join(', ')}
-                </div>
-              </div>
-            </a>
-          ))
-      }
-    </div>
-  </section>
-
-  {/* What's included quick-hit */}
-  <section class="mb-12">
-    <h2 class="section-title">What's included</h2>
-    <div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden">
-      <table>
-        <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-        <tbody>
-          <tr
-            ><td><strong>Spaceman</strong></td><td class="text-tn-sub">Tiling window manager</td
-            ></tr
-          >
-          <tr
-            ><td><strong>Ghostty</strong></td><td class="text-tn-sub"
-              >Terminal with tabs, splits and a drop-down window</td
-            ></tr
-          >
-          <tr
-            ><td><strong>Starship</strong></td><td class="text-tn-sub"
-              >One prompt for Zsh and Fish</td
-            ></tr
-          >
-          <tr
-            ><td><strong>Atuin</strong></td><td class="text-tn-sub"
-              >Searchable shell history, kept on your Mac</td
-            ></tr
-          >
-          <tr
-            ><td><strong>Neovim</strong></td><td class="text-tn-sub"
-              >NvChad with the Tokyo Night theme</td
-            ></tr
-          >
-          <tr
-            ><td><strong>Commands</strong></td><td class="text-tn-sub"
-              >update, killport, clean-node-modules, bigfiles</td
-            ></tr
-          >
-        </tbody>
-      </table>
-    </div>
-  </section>
-</HomeLayout>
+    <Keyboard>
+      <div class="list" data-list></div>
+    </Keyboard>
+    <PageList />
+  </main>
+</BaseLayout>

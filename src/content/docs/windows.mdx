@@ -2,23 +2,24 @@
 title: Windows and shortcuts
 description: How windows are placed, how to move between them, and the keys for each app that does it.
 section: included
+keyboard: [Windows, Halves, Monitors]
 ---
 
 Spaceman tiles your windows into workspaces. Rectangle and Hammerspoon cover the rest: quick halves, and moving between monitors.
 
 ## Spaceman
 
-| Key                                       | What it does                            |
-| ----------------------------------------- | --------------------------------------- |
-| <kbd>⌥ 1</kbd> to <kbd>⌥ 0</kbd>          | Go to a workspace                       |
-| <kbd>⌥ ⇧ 1</kbd> to <kbd>⌥ ⇧ 0</kbd>      | Send the window to a workspace          |
-| <kbd>⌥ Tab</kbd>                          | Back to the last workspace              |
-| <kbd>⌥ H J K L</kbd>                      | Focus the window left, down, up, right  |
-| <kbd>⌥ ⇧ H J K L</kbd>                    | Move the window left, down, up, right   |
-| <kbd>⌥ &#96;</kbd> / <kbd>⌥ ⇧ &#96;</kbd> | Next / previous window                  |
-| <kbd>⌥ -</kbd> / <kbd>⌥ =</kbd>           | Make the window smaller / bigger        |
-| <kbd>⌥ /</kbd>                            | Switch between side by side and stacked |
-| <kbd>⌥ ⇧ F</kbd>                          | Full screen                             |
+| Key                                      | What it does                            |
+| ---------------------------------------- | --------------------------------------- |
+| <Keys k="⌥ 1" /> to <Keys k="⌥ 0" />     | Go to a workspace                       |
+| <Keys k="⌥ ⇧ 1" /> to <Keys k="⌥ ⇧ 0" /> | Send the window to a workspace          |
+| <Keys k="⌥ Tab" />                       | Back to the last workspace              |
+| <Keys k="⌥ H J K L" />                   | Focus the window left, down, up, right  |
+| <Keys k="⌥ ⇧ H J K L" />                 | Move the window left, down, up, right   |
+| <Keys k="⌥ `" /> / <Keys k="⌥ ⇧ `" />    | Next / previous window                  |
+| <Keys k="⌥ -" /> / <Keys k="⌥ =" />      | Make the window smaller / bigger        |
+| <Keys k="⌥ /" />                         | Switch between side by side and stacked |
+| <Keys k="⌥ ⇧ F" />                       | Full screen                             |
 
 These are [Spaceman's](https://anoma.ly/spaceman/) own defaults. The window under the pointer gets the focus.
 
@@ -37,32 +38,32 @@ To change that, edit `spaceman/config.toml`. Find an app's id with `osascript -e
 
 ## Monitors
 
-| Key                                     | What it does                              |
-| --------------------------------------- | ----------------------------------------- |
-| <kbd>⌃ ⌘ ←</kbd> / <kbd>⌃ ⌘ →</kbd>     | Focus the monitor on the left / right     |
-| <kbd>⌃ ⌘ ⇧ ←</kbd> / <kbd>⌃ ⌘ ⇧ →</kbd> | Send the window to that monitor           |
-| <kbd>⌃ ⌘ ⇧ R</kbd>                      | Reload the config, `hammerspoon/init.lua` |
+| Key                                         | What it does                              |
+| ------------------------------------------- | ----------------------------------------- |
+| <Keys k="⌃ ⌘ ←" /> / <Keys k="⌃ ⌘ →" />     | Focus the monitor on the left / right     |
+| <Keys k="⌃ ⌘ ⇧ ←" /> / <Keys k="⌃ ⌘ ⇧ →" /> | Send the window to that monitor           |
+| <Keys k="⌃ ⌘ ⇧ R" />                        | Reload the config, `hammerspoon/init.lua` |
 
 ## Halves
 
 Rectangle asks which shortcuts you want the first time. Pick **Recommended**, or these won't work.
 
-| Key                                 | What it does           |
-| ----------------------------------- | ---------------------- |
-| <kbd>⌃ ⌥ ←</kbd> / <kbd>⌃ ⌥ →</kbd> | Left half / right half |
-| <kbd>⌃ ⌥ ⏎</kbd>                    | Fill the screen        |
+| Key                                     | What it does           |
+| --------------------------------------- | ---------------------- |
+| <Keys k="⌃ ⌥ ←" /> / <Keys k="⌃ ⌥ →" /> | Left half / right half |
+| <Keys k="⌃ ⌥ ⏎" />                      | Fill the screen        |
 
 Its menu bar icon is hidden. Open the app again to reach its settings.
 
 ## Trackpad and desktops
 
-| Gesture or key                        | What it does                                                         |
-| ------------------------------------- | -------------------------------------------------------------------- |
-| Three fingers up                      | Mission Control                                                      |
-| Four fingers down                     | The windows of the current app                                       |
-| <kbd>⌘ 1</kbd> to <kbd>⌘ 7</kbd>      | Go to that macOS desktop. Run `fix-space-hotkeys` once to turn it on |
-| <kbd>⌘</kbd> and the top right corner | Lock the screen                                                      |
+| Gesture or key                          | What it does                                                         |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| Three fingers up                        | Mission Control                                                      |
+| Four fingers down                       | The windows of the current app                                       |
+| <Keys k="⌘ 1" /> to <Keys k="⌘ 7" />    | Go to that macOS desktop. Run `fix-space-hotkeys` once to turn it on |
+| <Keys k="⌘" /> and the top right corner | Lock the screen                                                      |
 
 ## Clipboard
 
-<kbd>⇧ ⌘ C</kbd> opens Maccy, with the last 999 things you copied.
+<Keys k="⇧ ⌘ C" /> opens Maccy, with the last 999 things you copied.

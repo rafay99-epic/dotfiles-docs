@@ -10,8 +10,8 @@
 
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Keys from '../components/Keys.astro';
 import DocLayout from '../layouts/DocLayout.astro';
-import { getBrewfile } from '../lib/brewfile';
 import { extractHeadings } from '../lib/headings';
 import { getLastUpdated } from '../lib/lastUpdated';
 
@@ -34,15 +34,10 @@ interface Props {
 const { entry } = Astro.props as Props;
 const { Content } = await render(entry);
 // Build the TOC from the raw MDX body so both `## Heading` and
-// `<h2 id="anchor">…</h2>` forms show up consistently. <AppList /> writes its
-// headings at build time, so put them in its place first.
-const APP_LIST = '<AppList />';
-let body = entry.body ?? '';
-if (body.includes(APP_LIST)) {
-  const titles = (await getBrewfile()).map((s) => `## ${s.title}`);
-  body = body.replace(APP_LIST, titles.join('\n'));
-}
-const headings = extractHeadings(body);
+// `<h2 id="anchor">…</h2>` forms show up consistently. The Apps page has none:
+// its groups are buttons above the list.
+const body = entry.body ?? '';
+const headings = body.includes('<AppList />') ? [] : extractHeadings(body);
 // `entry.filePath` is the authoritative on-disk path (relative to cwd); it
 // resolves `<section>/index.mdx` and bare `<page>.mdx` consistently without
 // us having to reconstruct it from `entry.id` (which strips the extension
@@ -60,15 +55,10 @@ const ogImage = new URL(`/og/${cleanSlug}.png`, Astro.site).toString();
   title={entry.data.title}
   description={entry.data.description}
   headings={headings}
+  keyboard={entry.data.keyboard}
   editUrl={editUrl}
   lastUpdated={lastUpdated}
   ogImage={ogImage}
 >
-  <h1>{entry.data.title}</h1>
-  {
-    entry.data.description && (
-      <p class="text-tn-sub text-base mt-1 mb-6 leading-relaxed">{entry.data.description}</p>
-    )
-  }
-  <Content />
+  <Content components={{ Keys }} />
 </DocLayout>

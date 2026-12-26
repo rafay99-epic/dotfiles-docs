@@ -33,7 +33,12 @@ if ! xcode-select -p &>/dev/null; then
   # installer does the same. No stdin: ours is the rest of this script.
   CLT_FLAG="/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress"
   touch "$CLT_FLAG"
-  CLT="$(softwareupdate -l 2>/dev/null </dev/null | sed -n 's/^\* Label: \(Command Line Tools.*\)/\1/p' | sort -V | tail -1)"
+  # The list can be empty at first on a Mac that has only just started, so try again.
+  for _ in 1 2 3 4 5 6; do
+    CLT="$(softwareupdate -l 2>/dev/null </dev/null | sed -n 's/^\* Label: \(Command Line Tools.*\)/\1/p' | sort -V | tail -1)"
+    if [[ -n "$CLT" ]]; then break; fi
+    sleep 10
+  done
   if [[ -n "$CLT" ]]; then sudo softwareupdate -i "$CLT" </dev/null || true; fi
   rm -f "$CLT_FLAG"
 fi

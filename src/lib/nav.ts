@@ -53,9 +53,7 @@ const navGroupsSource = [
     items: [
       { label: 'Your local.env', path: '/configuration', icon: 'key-round' },
       { label: 'Customize recipes', path: '/configuration/customize', icon: 'chef-hat' },
-      { label: 'NAS workflow', path: '/configuration/nas', icon: 'server' },
-      { label: 'Backup (Time Machine)', path: '/configuration/backup', icon: 'hard-drive-upload' },
-      { label: 'macOS tweaks', path: '/configuration/macos', icon: 'cog' },
+      { label: 'macOS settings', path: '/configuration/macos', icon: 'cog' },
       { label: 'Maintenance', path: '/configuration/maintenance', icon: 'refresh-cw' },
     ],
   },

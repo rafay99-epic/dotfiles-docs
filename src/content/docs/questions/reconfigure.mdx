@@ -1,6 +1,6 @@
 ---
 title: Reconfigure later
-description: Two ways to change your wizard answers after first install — the --reconfigure flag or a hand-edit of local.env — and which install modules to re-run for which flag change.
+description: Two ways to change your answers after the first install.
 section: questions
 order: 3
 ---
@@ -8,34 +8,15 @@ order: 3
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-The first-run wizard only fires once. After that, `./install.sh` loads `~/.config/dotfiles/local.env` silently and goes straight to the module picker. There are **two supported ways** to change your answers later — pick whichever fits the size of the change.
-
-<Callout type="warn" title="The wizard does not auto-re-prompt">
-  Re-running `./install.sh` on its own will <strong>not</strong> ask the questions again. You'll see
-  a yellow banner: `⚙ Existing config loaded — wizard skipped.` Use one of the two paths below.
-</Callout>
-
-## Option 1 — `./install.sh --reconfigure`
-
-Re-asks **every question**, with your current values pre-filled as defaults. Press Enter on any prompt to keep what you had; type a new value to change it.
+Your answers live in `~/.config/dotfiles/local.env`. There are two ways to change them.
 
 <CodeBlock
-  title="Re-run the wizard"
+  title="Ask the questions again"
   copy="./install.sh --reconfigure"
   code={`./install.sh --reconfigure`}
 />
 
-Use this when:
-
-- You're flipping multiple flags at once (e.g., turning the NAS on for the first time on a machine that previously had `HAS_NAS=false`).
-- You want validation — the wizard re-validates positive integers, y/n booleans, etc.
-- You're not 100% sure which key controls which feature and want the prompts to guide you.
-
-Behind the scenes this re-writes `~/.config/dotfiles/local.env` (and, if you provided git identity, `~/.gitconfig.local`). It does **not** automatically re-run the gated install modules — see [After flipping a flag](#after-flipping-a-flag) below.
-
-## Option 2 — Edit `local.env` by hand
-
-For a single-key change, opening the file in your editor is faster:
+Your current answers are the defaults, so press Enter to keep one. The install then runs as usual and skips what is done.
 
 <CodeBlock
   title="Edit by hand"
@@ -43,98 +24,9 @@ For a single-key change, opening the file in your editor is faster:
   code={`$EDITOR ~/.config/dotfiles/local.env`}
 />
 
-Use this when:
-
-- You know exactly which key you're changing.
-- You want a surgical edit (e.g., bump `ARCHIVE_AFTER_MONTHS` from `1` to `3`, or change `NAS_HOST` because you swapped your NAS).
-- The change doesn't toggle a feature on/off — just tweaks an existing value.
-
-The file is mode `0600`, plain bash-sourceable. The format and every supported key are documented at [Configuration](/configuration) and [Every question, in full](/questions/all).
-
-## After flipping a flag
-
-Whichever path you used, **the install modules don't auto-re-fire**. The wizard updates `local.env`, but if you've just turned a feature on (or off) you need to re-run the modules that read that flag so the symlinks and LaunchAgents catch up.
-
-The full module-to-flag mapping lives in [Configuration](/configuration); the short version:
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Flag you flipped</th>
-        <th>Re-run</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`HAS_NAS`</td>
-        <td>
-          `./install.sh --only=symlinks` (re-renders the `.inetloc`, adds/removes the `media` alias)
-        </td>
-      </tr>
-      <tr>
-        <td>`HAS_TIMEMACHINE_NAS` or `TM_SCHEDULE_MONTHLY`</td>
-        <td>`./install.sh --only=symlinks,launchd`</td>
-      </tr>
-      <tr>
-        <td>`ENABLE_SORT_DOWNLOADS` or `SORT_DOWNLOADS_BACKGROUND`</td>
-        <td>`./install.sh --only=symlinks,launchd`</td>
-      </tr>
-      <tr>
-        <td>`ENABLE_ARCHIVE_PROJECT`</td>
-        <td>`./install.sh --only=symlinks`</td>
-      </tr>
-      <tr>
-        <td>`CODE_DIR`, `NAS_HOST`, `NAS_USER`, `NAS_SHARE_*`, `NAS_MOUNT_*`</td>
-        <td>`./install.sh --only=symlinks` (re-renders the `.inetloc` with the new values)</td>
-      </tr>
-      <tr>
-        <td>`GIT_USER_NAME` / `GIT_USER_EMAIL` (hand-edit only)</td>
-        <td>
-          Also hand-edit `~/.gitconfig.local`, or re-run `--reconfigure` so the wizard rewrites it
-          for you.
-        </td>
-      </tr>
-      <tr>
-        <td>`ARCHIVE_AFTER_MONTHS`</td>
-        <td>Nothing — `archive-project` reads the value at runtime each invocation.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<Callout type="info">
-  Both `--only=symlinks` and `--only=symlinks,launchd` are idempotent. They report "already
-  installed" for anything that already matches and only re-flash the bits that changed.
-</Callout>
-
-## Example flows
-
-### Turning on NAS auto-sort after a year of `HAS_NAS=false`
-
-```bash
-./install.sh --reconfigure          # answer y to HAS_NAS, fill in details, y to sort-downloads
-./install.sh --only=symlinks,launchd # picks up the new flags
-```
-
-### Just changing your NAS IP after a network re-jig
-
-```bash
-$EDITOR ~/.config/dotfiles/local.env  # edit NAS_HOST="…"
-./install.sh --only=symlinks           # re-renders the .inetloc Login Item
-```
-
-Then sign out / sign back in (or trigger the Login Item by hand) so the new mount kicks in.
-
-### Bumping the archive threshold
-
-```bash
-$EDITOR ~/.config/dotfiles/local.env  # ARCHIVE_AFTER_MONTHS=3
-# Nothing else to do — archive-project reads the value fresh on every run.
-```
+After changing `COMPUTER_NAME` by hand, run `./install.sh --only=macos` to rename the Mac. For the git name or email, use `--reconfigure`, which also updates `~/.gitconfig.local`.
 
 ## Where to go next
 
-- **[Every question, in full](/questions/all)** — the verbatim prompts and what each key does.
-- **[Configuration](/configuration)** — the full key table, plus how the install modules wire into each flag.
-- **[NAS workflow](/configuration/nas)** · **[Backup](/configuration/backup)** — the features behind the flags.
+- **[Every question, in full](/questions/all)**: what each answer changes.
+- **[Configuration](/configuration)**: every supported key.

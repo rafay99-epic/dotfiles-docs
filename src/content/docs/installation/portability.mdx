@@ -1,13 +1,13 @@
 ---
 title: Multi-machine portability — any Mac, any username
-description: How every shell rc, keybinding, launchd plist, and NAS template resolves the right path at runtime, with zero /Users/<name>/ baked into the repo.
+description: How every shell rc and keybinding resolves the right path at runtime, with zero /Users/<name>/ baked into the repo.
 section: installation
 order: 4
 ---
 
 import Callout from '../../../components/Callout.astro';
 
-No `/Users/<your-name>/` baked anywhere. Clone, install, done — whether your home folder is `/Users/alice`, `/Users/work-laptop`, or anything else. Every shell config, keybinding, and launchd plist resolves the right path at runtime.
+No `/Users/<your-name>/` baked anywhere. Clone, install, done — whether your home folder is `/Users/alice`, `/Users/work-laptop`, or anything else. Every shell config and keybinding resolves the right path at runtime.
 
 ## The rule
 
@@ -42,13 +42,6 @@ No config file in this repo may contain `/Users/<username>/` or any other absolu
         </td>
       </tr>
       <tr>
-        <td>`launchd/*.plist`</td>
-        <td>
-          `__HOME__` placeholder. `install.sh` runs `sed "s|__HOME__|$HOME|g"` when writing into
-          `~/Library/LaunchAgents/` (plists don't expand env vars natively).
-        </td>
-      </tr>
-      <tr>
         <td>`install.sh`</td>
         <td>
           Resolves its own location via `${BASH_SOURCE[0]}`; uses `$HOME` and `$DOTFILES` for every
@@ -59,19 +52,9 @@ No config file in this repo may contain `/Users/<username>/` or any other absolu
   </table>
 </div>
 
-## NAS values: same rule, different mechanism
+## Personal values
 
-`NAS_HOST`, `NAS_USER`, `NAS_SHARE_*`, `GIT_USER_*` were previously hardcoded in committed files. They now live ONLY in `~/.config/dotfiles/local.env` — per-machine, gitignored, mode `0600`.
-
-- `nas/truenas-media.inetloc.template` uses `__NAS_USER__` / `__NAS_HOST__` / `__NAS_SHARE_MEDIA__` placeholders. `install.d/60-symlinks.sh` sed-substitutes them at install time, writes the rendered file to `~/Library/Application Support/dotfiles/nas-media.inetloc`, and registers it as a hidden Finder Login Item via `osascript`.
-- Public docs (`/configuration/backup`, `/configuration/nas`) use `<USER>` / `<NAS-IP>` text placeholders so the live site never quotes a real address.
-- Git identity flows the same way: the wizard writes `~/.gitconfig.local` from `GIT_USER_NAME` / `GIT_USER_EMAIL`. The committed `git/.gitconfig` has an `[include]` block that picks it up — so no personal name/email is in the repo.
-
-See [Configuration](/configuration) for every supported `local.env` key.
-
-## What about the `com.prometheus.*` label?
-
-The launchd `Label` namespace is `com.prometheus.*` — that's a personal reverse-DNS prefix, **not a path**, so it works on any account. It only affects how processes appear in `launchctl list`.
+Your git identity and the name of your Mac live only in `~/.config/dotfiles/local.env` and `~/.gitconfig.local`, never in the repo. See [Configuration](/configuration) for every key.
 
 <Callout type="info" title="Maintainer metadata is intentionally personal">
   `.github/SECURITY.md` and `.github/CODE_OF_CONDUCT.md` reference the repo owner's contact email.
@@ -81,11 +64,11 @@ The launchd `Label` namespace is `com.prometheus.*` — that's a personal revers
 
 ## Bottom line
 
-If you've cloned this on a brand-new Mac with a username that's never been `prometheus`, every script, keybinding, alias, and plist should still work the first time. If something doesn't — a path that fails to resolve, a `~/dotfiles` reference that needed to be `$DOTFILES` — that's a portability bug. Open an issue.
+If you've cloned this on a brand-new Mac with a username that's never been `prometheus`, every script, keybinding and alias should still work the first time. If something doesn't — a path that fails to resolve, a `~/dotfiles` reference that needed to be `$DOTFILES` — that's a portability bug. Open an issue.
 
 ## Where to go next
 
 - **[Quick install](/installation/quick)** — the one-liner.
-- **[Manual install](/installation/manual)** — `git clone` + `./install.sh` with all the flags.
+- **[Manual install](/installation/manual)** — clone the repo first, then run it.
 - **[Your local.env](/configuration)** — every per-machine key, what it defaults to, how it flows through the system.
 - **[Asking important questions](/questions)** — the first-run wizard that writes that file.

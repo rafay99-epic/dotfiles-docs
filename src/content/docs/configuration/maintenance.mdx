@@ -8,7 +8,7 @@ order: 6
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-Declarative package lists, a global gitconfig with delta diffs, a one-command updater, a worktree-friendly `node_modules` sweeper, a line-count ranker that exposes refactor candidates, and a background LaunchAgent that quietly sweeps `~/Downloads` onto the NAS. Keeps the system reproducible, current, and tidy without thought.
+Declarative package lists, a global gitconfig with delta diffs, a one-command updater, a worktree-friendly `node_modules` sweeper, and a line-count ranker that exposes refactor candidates. Keeps the system reproducible, current, and tidy without thought.
 
 Jump to:
 
@@ -17,7 +17,6 @@ Jump to:
 - [`bin/update`](#maint-update) — one-command updater
 - [`bin/clean-node-modules`](#maint-clean-node-modules) — sweep `node_modules`
 - [`bin/bigfiles`](#maint-bigfiles) — largest files · refactor radar
-- [`bin/sort-downloads`](/configuration/nas#downloads-sort) — lives on NAS Workflow
 - [`install.sh` modules](#maint-install-modules) — modular installer
 
 <h2 id="maint-brewfile">Brewfile</h2>
@@ -279,172 +278,29 @@ bigfiles -t 500 -n 100`}
 
 _Counts physical lines (`wc -l`) — fast and good enough for "what should I split next?" The `--cloc` mode hands the same exclude list to [cloc](https://github.com/AlDanial/cloc) for a comments-vs-code breakdown when you need the nuance (`brew install cloc`)._
 
-<h2 id="maint-sort-downloads">`bin/sort-downloads`</h2>
+<h2 id="maint-install-modules">`install.sh` — how it is put together</h2>
 
-Auto-sort for `~/Downloads` — classify each file by extension, move to a matching folder on the NAS. Full documentation (LaunchAgent setup, category routing, screenshot caveat, atomic copy pattern) lives on the dedicated [NAS Workflow](/configuration/nas#downloads-sort) page.
+`install.sh` runs every part in a fixed order. Each part is one file in `install.d/` with one function, `module_<name>()`.
 
-Installed only when `ENABLE_SORT_DOWNLOADS=true` in `~/.config/dotfiles/local.env`. The wizard asks during `./install.sh` setup.
+- `05-configure`: the four questions.
+- `10-prereqs`: macOS check and Command Line Tools.
+- `15-signin`: Mac password and sign-ins, asked up front.
+- `20-homebrew`: Homebrew, the Brewfile, Node and Bun.
+- `50-apps`: apps Homebrew doesn't carry. Each is installed only if its Apple signature matches.
+- `55-secrets`: keys and logins from EnvPilot.
+- `60-symlinks`: every dotfile link.
+- `40-shells`: fzf-tab and the Neovim config.
+- `65-agents`: skills and `AGENTS.md` for every AI agent.
+- `58-mobile`: Xcode, Flutter, Android SDK with two emulators, iOS simulator.
+- `80-macos`: the [macOS settings](/configuration/macos).
 
-<h2 id="maint-install-modules">`install.sh` — modular installer</h2>
+- `./install.sh --dry-run` shows what it would do and changes nothing.
+- `./install.sh --reconfigure` asks the four questions again.
+- `./install.sh --only=mobile` runs one part, to repair it. Separate several with commas.
+- `./install.sh --man` opens the man page, and `--help` prints a short summary.
 
-`install.sh` at the repo root is a thin orchestrator (~190 lines). Each part of the install lives in its own file under `install.d/`, exposing one function: `module_<name>()`. The orchestrator parses flags, decides which modules to run, then sources and calls them in order. Different machines pick different combos — no more "all or nothing".
+### Rules for changes
 
-### The modules
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead><tr><th>Module</th><th>Role</th></tr></thead>
-    <tbody>
-      <tr><td>`00-lib.sh`</td><td>Shared helpers — colors, logging, `link`, `brew_install`, `npm_install`, `curl_install`, `prompt`. Sourced by every module.</td></tr>
-      <tr><td>`01-menu.sh`</td><td>Module catalog + pure-bash interactive picker + `--only`/`--skip`/`--yes` flag parsing. Defines `should_run <name>`.</td></tr>
-      <tr><td>`10-prereqs`</td><td>**Always runs.** macOS check, Xcode CLT install, banner. Not in the picker — it's a hard requirement.</td></tr>
-      <tr><td>`20-homebrew`</td><td>Homebrew install + `brew bundle` of `Brewfile` + Node LTS (nvm) + Bun + WM-specific Brewfile + sketchybar font + fish in `/etc/shells`</td></tr>
-      <tr><td>`30-wm`</td><td>Window manager picker — OmniWM / AeroSpace / none. Sets `$WM_CHOICE` which other modules read.</td></tr>
-      <tr><td>`40-shells`</td><td>`fzf-tab` git clone (no brew formula for it)</td></tr>
-      <tr><td>`50-apps`</td><td>Optional GUI apps — per-app Y/N prompts (Ghostty, Cursor, Claude, Codex CLI, Spotify, …)</td></tr>
-      <tr><td>`60-symlinks`</td><td>Every `link <src> <dst>` call — the actual dotfiles linking</td></tr>
-      <tr><td>`70-launchd`</td><td>Time Machine monthly LaunchDaemon + Downloads-sort LaunchAgent + NAS auto-mount retry LaunchAgent (sed-templated for `$HOME`)</td></tr>
-      <tr><td>`80-macos`</td><td>macOS preferences — Dock, Finder, screenshots, Office telemetry, etc.</td></tr>
-      <tr><td>`90-sketchybar`</td><td>Restart SketchyBar after packages + symlinks are in place</td></tr>
-    </tbody>
-  </table>
-</div>
-
-### Picking what to install
-
-Four ways to choose, in priority order:
-
-<CodeBlock
-  title="Interactive — the default"
-  copy="./install.sh"
-  code={`./install.sh
-# Shows a numbered menu. Type "1 3 5" to toggle items, 'a' for all,
-# 'n' for none, Enter to confirm. Symlinks is pre-checked.`}
-/>
-
-<CodeBlock
-  title="Exact set via --only"
-  copy="./install.sh --only=symlinks,macos"
-  code={`./install.sh --only=symlinks,macos
-# Skips the menu entirely. Useful for scripted runs and CI.`}
-/>
-
-<CodeBlock
-  title="Inverse selection via --skip"
-  copy="./install.sh --skip=wm,homebrew"
-  code={`./install.sh --skip=wm,homebrew
-# Runs everything except these. Useful on machines that
-# already have Homebrew and don't want a WM.`}
-/>
-
-<CodeBlock
-  title="Everything, auto-Yes"
-  copy="./install.sh --yes"
-  code={`./install.sh --yes
-# Runs all modules. Inside each module, Y/N prompts auto-answer Y.`}
-/>
-
-<CodeBlock
-  title="Env var (CI-friendly equivalent of --only)"
-  copy="INSTALL_MODULES=symlinks,macos ./install.sh"
-  code={`INSTALL_MODULES=symlinks,macos ./install.sh`}
-/>
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td>`--dry-run`</td><td>Print every action without making changes (combines with any other flag)</td></tr>
-      <tr><td>`--yes` / `-y`</td><td>Run all modules; inside each, auto-answer Y to sub-prompts</td></tr>
-      <tr><td>`--only=<csv>`</td><td>Run only the listed modules, skip the picker</td></tr>
-      <tr><td>`--skip=<csv>`</td><td>Run everything except the listed modules</td></tr>
-      <tr><td>`--modules`</td><td>Print the module list and exit</td></tr>
-      <tr><td>`--man`</td><td>Open the full man page (with a framed ASCII logo)</td></tr>
-      <tr><td>`--help` / `-h`</td><td>Show short usage summary</td></tr>
-    </tbody>
-  </table>
-</div>
-
-### Interactive picker keys
-
-When no selection flag is given, the picker opens. Single-keystroke, no Enter needed for each key. The frame redraws atomically (one `printf` call building the whole frame as a string) so movement is smooth with no flicker.
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Key</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>
-          <kbd>↑</kbd> / <kbd>k</kbd>
-        </td>
-        <td>Move cursor up</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>↓</kbd> / <kbd>j</kbd>
-        </td>
-        <td>Move cursor down</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>Space</kbd>
-        </td>
-        <td>Toggle the highlighted module</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>a</kbd>
-        </td>
-        <td>Select all</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>n</kbd>
-        </td>
-        <td>Clear all</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>r</kbd>
-        </td>
-        <td>Reset to defaults (symlinks only)</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>Enter</kbd>
-        </td>
-        <td>Confirm and run</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>q</kbd> / <kbd>Esc</kbd>
-        </td>
-        <td>Quit (clears selection, bails)</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-Footer shows a live `Selected: X/8` counter so you can see what you've picked at a glance.
-
-### Man page
-
-A real groff man page lives at `man/install.1` — opens in your pager via `./install.sh --man`. Includes a framed ASCII logo and full reference for every flag, every module, every interactive key, environment variables, exit codes, and example invocations.
-
-<CodeBlock title="Open the man page" copy="./install.sh --man" code={`./install.sh --man`} />
-
-### Design notes
-
-- **Pure-bash picker.** No `whiptail` / `dialog` dependency — the menu works on a bare macOS install where nothing extra has been brewed.
-- **Flicker-free redraw.** The whole frame is built as a single bash string and emitted with one `printf` call. Each line ends with `\033[K` (clear-to-end-of-line) so leftover characters from the previous frame are wiped without a screen-clear flash. Color variables use ANSI-C quoting (`$'\e[…m'`) so both `echo -e` and `printf '%s'` render correctly.
-- **bash 3.2 compatible.** Uses parallel indexed arrays instead of `declare -A`, so the script runs on macOS's stock `/bin/bash` on a fresh machine before Homebrew has installed anything.
-- **Mutually exclusive flags.** `--only` and `--skip` can't be combined — the orchestrator errors out cleanly if both are given.
-- **Atomic curl bootstrap.** All `install.d/` files land in a single commit so `curl … | bash` users never see a half-modular state mid-clone.
-- **Adding a new module.** Drop `install.d/NN-name.sh` defining `module_name()`, append `name|description` to the catalog in `01-menu.sh`, and add a `should_run name && … && module_name` block in `install.sh`. Three edits, one new file.
-
-_The public bootstrap at `docs/install.sh` (served from `dotfiles.rafay99.com/install.sh`) is unchanged — it still git-clones the repo and runs `bash $TARGET/install.sh`. The orchestrator handles everything from there._
+- Nothing asks a question in the middle. New questions go in `15-signin.sh`, or after all parts at the end.
+- It must run in macOS's own bash 3.2, because that is all a new Mac has.
+- A new part needs a file in `install.d/`, its name in `01-modules.sh`, and a `should_run` block in `install.sh`.

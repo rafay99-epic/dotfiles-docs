@@ -1,6 +1,6 @@
 ---
 title: Asking important questions — the first-run wizard
-description: The questions the installer asks the first time you run it, what each one controls, how "no" answers cascade through the rest of the install, and how to re-ask them later.
+description: The four questions the installer asks the first time, and where your answers go.
 section: questions
 order: 1
 ---
@@ -8,91 +8,25 @@ order: 1
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-The very first time `install.sh` runs on a machine, before any module fires, it asks **seven questions** and writes your answers to `~/.config/dotfiles/local.env`. That file is mode `0600` (owner-only readable), lives outside the repo, and is gitignored — your values stay on your machine.
+The first time `install.sh` runs, it asks four questions and saves your answers to `~/.config/dotfiles/local.env`. Only you can read that file, and it stays outside the repo.
 
-Every other script (and every install module) reads that file at runtime. So you enter your details **once** and they flow through the entire system.
+```
+1. Where do you keep your code projects?   → CODE_DIR
+2. Your name (for git commits)             → GIT_USER_NAME
+3. Your email                              → GIT_USER_EMAIL
+4. Name for this Mac                       → COMPUTER_NAME
+```
 
-<Callout type="warn" title="The wizard only runs on the first install">
-  Once `local.env` exists, re-running `./install.sh` loads it silently and goes straight to the
-  module picker. You'll see a yellow banner: `⚙ Existing config loaded — wizard skipped.` To force
-  the wizard to re-ask every question, run `./install.sh --reconfigure`. See [Reconfigure
-  later](/questions/reconfigure) for the full story.
+Press Enter to accept the default shown in brackets.
+
+<Callout type="info" title="Only asked once">
+  Later runs load your answers. To be asked again, run `./install.sh --reconfigure`. See
+  [Reconfigure later](/questions/reconfigure).
 </Callout>
 
-## How the questions flow
-
-The wizard is **cascading** — saying _no_ to a question can skip several follow-ups. The full decision tree:
-
-```
-1. Where do you keep your code projects?          → CODE_DIR
-2. Your name (for git commits)                    → GIT_USER_NAME
-3. Your email                                     → GIT_USER_EMAIL
-4. Do you have a NAS?  ─┬─ YES → ask NAS IP, user, share, mount point
-                        └─ NO  → skip everything below (no Time Machine,
-                                 no sort-downloads, no archive-project)
-5. Set up Time Machine to NAS?     (only if 4 = YES)
-   └─ if YES: ask share name, monthly schedule yes/no
-6. Watch ~/Downloads + auto-sort?  (only if 4 = YES)
-   └─ if YES: continuously in background (LaunchAgent) yes/no
-7. Install archive-project?        (only if 4 = YES)
-   └─ if YES: default threshold (months)
-```
-
-So someone who answers **no** to the NAS question only sees 4 prompts total — the wizard knows the remaining questions don't apply.
-
-## How the answers connect to the rest of the install
-
-Each answer becomes a variable in `~/.config/dotfiles/local.env`. The install modules check those variables and either install something or skip silently:
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Wizard answer</th>
-        <th>What runs / what doesn't</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`HAS_NAS=true`</td>
-        <td>
-          Renders the `.inetloc` Login Item with your NAS values · symlinks the `media` shell alias
-          · enables the NAS pre-flight checks in `sort-downloads` / `archive-project`.
-        </td>
-      </tr>
-      <tr>
-        <td>`HAS_TIMEMACHINE_NAS=true`</td>
-        <td>
-          Installs `tm-monthly` LaunchDaemon (with `sudo tmutil disable`) · symlinks `tm-status` +
-          `tm-backup` helpers.
-        </td>
-      </tr>
-      <tr>
-        <td>`ENABLE_SORT_DOWNLOADS=true`</td>
-        <td>
-          Symlinks `bin/sort-downloads`. If `SORT_DOWNLOADS_BACKGROUND=true`, also installs the
-          LaunchAgent that fires it on every `~/Downloads` file change.
-        </td>
-      </tr>
-      <tr>
-        <td>`ENABLE_ARCHIVE_PROJECT=true`</td>
-        <td>Symlinks `bin/archive-project` + the man page.</td>
-      </tr>
-      <tr>
-        <td>Anything left as default / "no"</td>
-        <td>
-          The corresponding install module checks the flag and skips itself silently — no
-          LaunchAgents installed, no Login Items registered, no PATH clutter.
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-The detailed mechanic — which install.d/ module reads which variable — is documented under [Configuration](/configuration).
+After the questions it asks for your Mac password and sign-ins, then runs by itself. See [How to install](/installation).
 
 ## Where to go next
 
-- **[Every question, in full](/questions/all)** — the verbatim prompts, defaults, and what each one writes to `local.env`.
-- **[Reconfigure later](/questions/reconfigure)** — how to change your answers after the first install.
-- **[Configuration](/configuration)** — the per-feature settings the wizard writes, plus how to edit them by hand.
+- **[Every question, in full](/questions/all)**: defaults and what each answer changes.
+- **[Reconfigure later](/questions/reconfigure)**: change an answer after the first install.

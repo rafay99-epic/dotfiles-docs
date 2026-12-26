@@ -1,0 +1,57 @@
+---
+title: How it works
+description: How the repo connects to your Mac, what each part of the installer does, and the rules for changing it.
+section: reference
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+## Links, not copies
+
+The configs in your home folder are links to files in `~/dotfiles`. Edit either side and you edit the same file, and git sees the change.
+
+| Your Mac uses                                        | The file in the repo     |
+| ---------------------------------------------------- | ------------------------ |
+| `~/.zshrc`, `~/.zprofile`, `~/.zshenv`               | `zsh/`                   |
+| `~/.config/fish/`                                    | `fish/`                  |
+| `~/.config/starship.toml`                            | `starship/starship.toml` |
+| `~/.config/ghostty/config`                           | `ghostty/config`         |
+| `~/.config/atuin/config.toml`                        | `atuin/config.toml`      |
+| `~/.config/lsd/config.yaml`                          | `lsd/config.yaml`        |
+| `~/.config/fastfetch/`                               | `fastfetch/`             |
+| `~/.config/nvim/lua/chadrc.lua`                      | `nvim/chadrc.lua`        |
+| `~/.gitconfig`, `~/.gitignore_global`                | `git/`                   |
+| `~/.hammerspoon/init.lua`                            | `hammerspoon/init.lua`   |
+| `~/Library/Application Support/Spaceman/config.toml` | `spaceman/config.toml`   |
+| `~/.local/bin/`                                      | `bin/`                   |
+
+A file that is already there is renamed to `.bak.` and the date, not deleted.
+
+## The parts
+
+`install.sh` runs these in order. Each one is a file in `install.d/`.
+
+| Part       | What it does                                                              |
+| ---------- | ------------------------------------------------------------------------- |
+| `homebrew` | Homebrew, the Brewfile, Node and Bun                                      |
+| `apps`     | Apps Homebrew doesn't carry, each checked for the right Apple signature   |
+| `secrets`  | Downloads keys and logins from EnvPilot and puts them in place            |
+| `symlinks` | The links above                                                           |
+| `shells`   | Zsh's completion menu and the Neovim setup                                |
+| `agents`   | Skills and instructions for every AI agent, from the private loadout repo |
+| `mobile`   | Flutter, the Android SDK and emulators, Xcode and the iOS simulator       |
+| `macos`    | The [macOS settings](/macos)                                              |
+
+A part that finishes without errors is marked as done in `~/.local/state/dotfiles/progress`, and the next run skips it. The list is cleared when everything worked, when the repo or your answers change, and with `--reconfigure`.
+
+## Any Mac, any username
+
+No config contains `/Users/<name>/`. They use `$HOME`, so they work under any username. Personal values are only in [your settings](/settings).
+
+## Rules for changing the installer
+
+- Nothing asks a question in the middle. Questions go in `15-signin.sh`, or after all the parts.
+- It must run in macOS's own bash 3.2, the only one a new Mac has.
+- A part must report what it could not do. Otherwise it counts as done.
+- A new part needs a file in `install.d/`, its name in `01-modules.sh`, and a `should_run` block in `install.sh`.
+- `shellcheck -x -S style` must pass. CI checks it, and looks up every name in the Brewfile.

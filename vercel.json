@@ -10,8 +10,25 @@
   "trailingSlash": false,
 
   "redirects": [
-    { "source": "/configuration/nas", "destination": "/configuration", "permanent": true },
-    { "source": "/configuration/backup", "destination": "/configuration", "permanent": true }
+    { "source": "/installation", "destination": "/install", "permanent": true },
+    { "source": "/installation/quick", "destination": "/install", "permanent": true },
+    { "source": "/installation/manual", "destination": "/install", "permanent": true },
+    { "source": "/installation/portability", "destination": "/how-it-works", "permanent": true },
+    { "source": "/installing", "destination": "/apps", "permanent": true },
+    { "source": "/installing/apps", "destination": "/apps", "permanent": true },
+    { "source": "/installing/symlinks", "destination": "/how-it-works", "permanent": true },
+    { "source": "/installing/desktop", "destination": "/windows", "permanent": true },
+    { "source": "/installing/terminal", "destination": "/terminal", "permanent": true },
+    { "source": "/questions", "destination": "/install", "permanent": true },
+    { "source": "/questions/all", "destination": "/install", "permanent": true },
+    { "source": "/questions/reconfigure", "destination": "/settings", "permanent": true },
+    { "source": "/configuration", "destination": "/settings", "permanent": true },
+    { "source": "/configuration/customize", "destination": "/customize", "permanent": true },
+    { "source": "/configuration/macos", "destination": "/macos", "permanent": true },
+    { "source": "/configuration/maintenance", "destination": "/update", "permanent": true },
+    { "source": "/configuration/nas", "destination": "/settings", "permanent": true },
+    { "source": "/configuration/backup", "destination": "/settings", "permanent": true },
+    { "source": "/reference/gallery", "destination": "/gallery", "permanent": true }
   ],
 
   "headers": [

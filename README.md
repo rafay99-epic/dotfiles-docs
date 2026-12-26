@@ -53,14 +53,10 @@ dotfiles-docs/
     ├── lib/
     │   ├── schemas.ts            # central Zod schemas — single source of truth
     │   ├── nav.ts                # sidebar source of truth (runtime-validated)
+    │   ├── brewfile.ts           # downloads the dotfiles Brewfile + descriptions
     │   └── headings.ts           # extract TOC entries from raw MDX body
     ├── content.config.ts         # docs collection schema (from schemas.ts)
-    ├── content/docs/             # one MDX per page, organized by section
-    │   ├── installing/           # what gets installed
-    │   ├── installation/         # how to install
-    │   ├── questions/            # the first-run wizard
-    │   ├── configuration/        # local.env + per-feature config
-    │   └── reference/            # gallery + adjacent material
+    ├── content/docs/             # one MDX file per page: install.mdx → /install
     ├── layouts/
     │   ├── BaseLayout.astro      # head + theme + search palette mount
     │   ├── HomeLayout.astro      # landing page chrome
@@ -73,27 +69,32 @@ dotfiles-docs/
     │   ├── Callout.astro         # info / warn / danger / success for MDX
     │   ├── CodeBlock.astro       # Shiki-highlighted code + Copy button
     │   ├── Lightbox.astro        # gallery viewer + download button
-    │   ├── CssMockup.astro       # pure-CSS UI preview tiles
+    │   ├── AppList.astro         # the Apps page's tables, from the Brewfile
     │   ├── BackToTop.astro
     │   └── Footer.astro
     └── pages/
         ├── index.astro            # landing
-        ├── [...slug].astro        # catch-all → renders any MDX entry
-        └── search-index.json.ts   # build-time index for the search palette
+        └── [...slug].astro        # catch-all → renders any MDX entry
 ```
 
-## The 4 documentation sections
+## The menu
 
-The sidebar is opinionated. Pages live under one of four sections, in reading order:
+`src/lib/nav.ts` is the menu, the order of the previous/next links and the cards on the home page. The groups follow what the reader wants to do:
 
-1. **Installing** — what tools, apps, fonts, WMs, etc. land on a Mac.
-2. **Installation** — how to actually run the installer (the one-liner, flags, what happens).
-3. **Asking important questions** — the first-run wizard, every question, what each controls.
-4. **Configuration** — `~/.config/dotfiles/local.env` and per-feature settings (macOS, maintenance, etc.).
+1. **Start**: install, what to do afterwards, fix a problem.
+2. **What you get**: apps, terminal, windows, macOS settings.
+3. **Change it**: your settings, customize, update.
+4. **Reference**: commands, how it works, gallery.
 
-Plus a **Reference** group for the gallery.
+To add a page, put an `.mdx` file in `src/content/docs/`, then add it to `nav.ts`. When you rename or remove one, add a redirect to `vercel.json`.
 
-Add a new page by dropping an `.mdx` file under the right section, adding it to `src/lib/nav.ts`, and (if it has new schema fields) extending `src/lib/schemas.ts`. The catch-all route in `src/pages/[...slug].astro` does the rest.
+Keep each page in the same shape: a short title, one line on what the page is for, the command, then the details.
+
+## The Apps page
+
+It is built from the [Brewfile](https://github.com/rafay99-epic/dotfiles/blob/main/Brewfile) on the dotfiles `main` branch, so nobody edits it by hand. It refreshes when this site is built, not when the Brewfile changes. Redeploy on Vercel to refresh it sooner. If the Brewfile can't be downloaded the build fails, and the live site stays as it was.
+
+Apps that are not in the Brewfile are a hand-written table in `apps.mdx`.
 
 ## Type safety
 

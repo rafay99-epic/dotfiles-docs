@@ -1,0 +1,79 @@
+---
+title: Fix a problem
+description: What to do when the installer stops, skips something, or a setting doesn't work.
+section: start
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+Most problems have the same fix. Run the installer again, and it continues with the parts that are not done.
+
+<CodeBlock title="Continue" code="~/dotfiles/install.sh" />
+
+## It says you are not signed in to your Apple account
+
+Sign in, in the App Store window it opened, then run the installer again.
+
+If it still says so after you signed in, set up everything except the App Store apps and the mobile tools:
+
+<CodeBlock
+  title="Without apps and mobile"
+  code="~/dotfiles/install.sh --only=homebrew,secrets,symlinks,shells,agents,macos"
+/>
+
+Then [open an issue](https://github.com/rafay99-epic/dotfiles/issues) with your macOS version. macOS has no official way to check for a signed-in account, so the check can be wrong.
+
+## You skipped GitHub or EnvPilot
+
+Run the installer again. It asks for the sign-ins that are missing.
+
+## A package or app did not install
+
+The summary names it. The full Homebrew output is in a log file:
+
+<CodeBlock title="Read the log" code="open ~/Library/Logs/dotfiles-brew.log" />
+
+If the summary says an app you installed by hand has another version, let Homebrew replace it:
+
+<CodeBlock title="Replace the app" code="brew install --cask --force <name>" />
+
+## A conflict while linking a file
+
+That path is already a link to somewhere else, so the installer left it alone. Check where it points, delete the link, and run the installer again.
+
+<CodeBlock
+  title="Example"
+  code={`readlink ~/.zshrc
+rm ~/.zshrc`}
+/>
+
+## Nothing shows while typing the password
+
+That is normal in a terminal. Type it and press Enter.
+
+## Command not found after installing
+
+Open a new terminal window. The one you installed from still has the old settings.
+
+## Three-finger swipe up does nothing
+
+Three-finger drag is on. macOS can't use three fingers for both. Turn drag off by applying the settings again:
+
+<CodeBlock title="Apply the macOS settings" code="~/dotfiles/install.sh --only=macos" />
+
+## Get your old files or Dock back
+
+A dotfile that was already there is kept next to the new one, with `.bak.` and the date at the end of its name.
+
+The old Dock is saved in your home folder each time:
+
+<CodeBlock
+  title="Restore a saved Dock"
+  code={`ls ~/dock-settings-backup-*
+defaults import com.apple.dock ~/dock-settings-backup-<date>.plist
+killall Dock`}
+/>
+
+## Start over from the first question
+
+<CodeBlock title="Ask everything again" code="~/dotfiles/install.sh --reconfigure" />

@@ -1,0 +1,74 @@
+---
+title: Customize
+description: Add an app, a shortcut or a command, and change the theme or the Dock.
+section: change
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+Every config is a plain text file in `~/dotfiles`, and your Mac uses those files directly. An edit works as soon as the app reloads.
+
+| To change                   | Edit                                  |
+| --------------------------- | ------------------------------------- |
+| Apps and packages           | `Brewfile`                            |
+| Zsh                         | `zsh/.zshrc`                          |
+| Fish                        | `fish/config.fish`, `fish/functions/` |
+| The prompt                  | `starship/starship.toml`              |
+| Terminal look and shortcuts | `ghostty/config`                      |
+| Which app opens where       | `spaceman/config.toml`                |
+| Monitor shortcuts           | `hammerspoon/init.lua`                |
+| Neovim theme                | `nvim/chadrc.lua`                     |
+| Dock apps, macOS settings   | `install.d/80-macos.sh`               |
+
+## Add or remove an app
+
+Add a line to the `Brewfile`, `brew` for a command and `cask` for an app, then install it:
+
+<CodeBlock
+  title="Brewfile"
+  lang="ruby"
+  code={`brew "fd"
+cask "spotify"`}
+/>
+
+<CodeBlock title="Install what is new" code="brew bundle --file=~/dotfiles/Brewfile" />
+
+If the app asks for your Mac password while installing, add `# [password]` at the end of its line. The installer then installs it while you are still there.
+
+To remove an app, delete its line and uninstall it with `brew uninstall NAME`.
+
+## Add a shortcut
+
+For a fixed command, use an alias. The line is the same in `zsh/.zshrc` and `fish/config.fish`:
+
+<CodeBlock title="Both files" code={`alias serve="python3 -m http.server"`} />
+
+If it needs a value, write a function:
+
+<CodeBlock title="zsh/.zshrc" code={`mkcd() { mkdir -p "$1" && cd "$1"; }`} />
+
+<CodeBlock
+  title="fish/functions/mkcd.fish"
+  lang="fish"
+  code={`function mkcd
+    mkdir -p $argv[1]; and cd $argv[1]
+end`}
+/>
+
+A new Fish function also needs a `link` line in `install.d/60-symlinks.sh`. Copy the one for `gm.fish`.
+
+A shortcut only for this Mac goes in [`aliases.local`](/settings#other-files-that-stay-on-this-mac) instead.
+
+## Reload after an edit
+
+| App            | How                                  |
+| -------------- | ------------------------------------ |
+| Zsh            | `exec zsh`                           |
+| Fish           | `exec fish`                          |
+| Ghostty        | <kbd>⌘ ⇧ R</kbd>                     |
+| Hammerspoon    | <kbd>⌃ ⌘ ⇧ R</kbd>                   |
+| macOS settings | `~/dotfiles/install.sh --only=macos` |
+
+## Keep the normal cd
+
+`cd` is replaced by zoxide. To keep both, remove `--cmd cd` from the `zoxide init` lines in `zsh/.zshrc` and `fish/config.fish`. The smart one is then called `z`.

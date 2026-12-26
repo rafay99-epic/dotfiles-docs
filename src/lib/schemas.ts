@@ -13,16 +13,9 @@
 import { z } from 'astro/zod';
 
 // ── Doc sections ────────────────────────────────────────────────────────────
-/** Closed set of top-level documentation sections. Add new sections here only
- *  when you've also added the corresponding `src/content/docs/<section>/` folder
- *  AND a matching entry in `src/lib/nav.ts`. */
-export const docSectionSchema = z.enum([
-  'installing',
-  'installation',
-  'questions',
-  'configuration',
-  'reference',
-]);
+/** Closed set of top-level documentation sections. Add a new one here
+ *  and as a group in `src/lib/nav.ts`. */
+export const docSectionSchema = z.enum(['start', 'included', 'change', 'reference']);
 export type DocSection = z.infer<typeof docSectionSchema>;
 
 // ── MDX frontmatter ─────────────────────────────────────────────────────────

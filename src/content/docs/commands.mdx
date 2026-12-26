@@ -1,0 +1,82 @@
+---
+title: Commands
+description: The commands that come with the dotfiles, the installer's options, and the git aliases.
+section: reference
+---
+
+import CodeBlock from '../../components/CodeBlock.astro';
+
+## Everyday commands
+
+| Command              | What it does                                                                     |
+| -------------------- | -------------------------------------------------------------------------------- |
+| `update`             | [Updates everything](/update)                                                    |
+| `killport 3000`      | Stops whatever uses that port                                                    |
+| `clean-node-modules` | Finds `node_modules` under the current folder and deletes them after you confirm |
+| `bigfiles`           | Lists the longest source files in a project                                      |
+| `mirror`             | Waits for an Android phone on USB, then mirrors it (Zsh)                         |
+| `fix-space-hotkeys`  | Sets <kbd>⌘ 1</kbd> to <kbd>⌘ 7</kbd> to switch desktops                         |
+| `devlease`           | Gives each AI agent its own iPhone simulator or Android emulator                 |
+
+Shortcuts such as `gs` and `ll` are on [Terminal](/terminal).
+
+## clean-node-modules
+
+| Option | What it does                       |
+| ------ | ---------------------------------- |
+| `-n`   | Lists the folders, deletes nothing |
+| `-y`   | Deletes without asking             |
+
+Get them back with `npm install` or your project's own install command.
+
+## bigfiles
+
+| Option      | What it does                          |
+| ----------- | ------------------------------------- |
+| `-n 50`     | Shows 50 files instead of 20          |
+| `-t 500`    | Only files with 500 lines or more     |
+| `-e ts,tsx` | Only these file types                 |
+| `-a`        | Every file type                       |
+| `--cloc`    | Counts code, comments and blank lines |
+
+It leaves out dependencies, build folders and lock files.
+
+## devlease
+
+| Command                  | What it does                                  |
+| ------------------------ | --------------------------------------------- |
+| `devlease claim ios`     | Starts a free iPhone simulator, prints its id |
+| `devlease claim android` | Starts a free Android emulator, prints its id |
+| `devlease release ID`    | Shuts it down                                 |
+| `devlease list`          | Shows which ones are in use                   |
+
+## Install options
+
+| Command                      | What it does                                            |
+| ---------------------------- | ------------------------------------------------------- |
+| `./install.sh`               | Installs everything, or continues an unfinished install |
+| `./install.sh --dry-run`     | Shows what it would do, changes nothing                 |
+| `./install.sh --reconfigure` | Asks the four questions again                           |
+| `./install.sh --only=mobile` | Runs one part. Separate several with commas             |
+| `./install.sh --man`         | Opens the manual                                        |
+
+The parts are `homebrew`, `apps`, `secrets`, `symlinks`, `shells`, `agents`, `mobile` and `macos`. See [How it works](/how-it-works#the-parts).
+
+## Git aliases
+
+| Alias              | What it does                                 |
+| ------------------ | -------------------------------------------- |
+| `git s`            | Short status                                 |
+| `git l` / `git lg` | The last 20 commits / a graph of all         |
+| `git last`         | The last commit and its files                |
+| `git swc NAME`     | New branch                                   |
+| `git cm "text"`    | Commit                                       |
+| `git amend`        | Add to the last commit, same message         |
+| `git undo`         | Undo the last commit, keep the changes       |
+| `git unstage`      | Take files out of the next commit            |
+| `git dfc`          | What the next commit contains                |
+| `git pushf`        | Force push, unless someone else pushed first |
+| `git pulla`        | Pull with changes you didn't commit          |
+| `git cleanup`      | Delete branches already merged into `main`   |
+| `git who`          | Commits per person                           |
+| `git aliases`      | List all of them                             |

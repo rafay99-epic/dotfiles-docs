@@ -18,8 +18,8 @@ fi
 
 echo ""
 echo -e "${BOLD}╭──────────────────────────────────────────────╮${RESET}"
-echo -e "${BOLD}│       Prometheus Dotfiles — Bootstrap         │${RESET}"
-echo -e "${BOLD}│       dotfiles.rafay99.com                    │${RESET}"
+echo -e "${BOLD}│       Prometheus Dotfiles — Bootstrap        │${RESET}"
+echo -e "${BOLD}│       dotfiles.rafay99.com                   │${RESET}"
 echo -e "${BOLD}╰──────────────────────────────────────────────╯${RESET}"
 echo ""
 
@@ -27,8 +27,21 @@ echo ""
 # A new Mac has a `git` command that only opens the Command Line Tools
 # installer, so check for the tools themselves.
 if ! xcode-select -p &>/dev/null; then
+  echo -e "  ${BLUE}→${RESET}  Installing Apple's Command Line Tools. This takes a few minutes."
+  echo -e "     Type your Mac password when asked. Nothing shows while you type."
+  # softwareupdate only lists the tools while this file exists. Homebrew's own
+  # installer does the same. No stdin: ours is the rest of this script.
+  CLT_FLAG="/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress"
+  touch "$CLT_FLAG"
+  CLT="$(softwareupdate -l 2>/dev/null </dev/null | sed -n 's/^\* Label: \(Command Line Tools.*\)/\1/p' | sort -V | tail -1)"
+  if [[ -n "$CLT" ]]; then sudo softwareupdate -i "$CLT" </dev/null || true; fi
+  rm -f "$CLT_FLAG"
+fi
+
+# Fall back to Apple's own window.
+if ! xcode-select -p &>/dev/null; then
   xcode-select --install 2>/dev/null || true
-  echo -e "  ${YELLOW}Click Install in the window that opened. Press Enter here when it is done.${RESET}"
+  echo -e "  ${YELLOW}Click Install in the window that opened (it can be behind this one). Press Enter here when it is done.${RESET}"
   read -r </dev/tty
   if ! xcode-select -p &>/dev/null; then
     echo -e "  ${YELLOW}Command Line Tools are still missing. Run this command again once they are installed.${RESET}"

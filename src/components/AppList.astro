@@ -1,39 +1,74 @@
 ---
-// AppList.astro — every package in the Brewfile, one table per section.
-// [...slug].astro adds the same section titles to the "On this page" list.
+// AppList.astro — every package in the Brewfile. Filter it, tick some, and copy
+// a command that installs only those.
 
 import GithubSlugger from 'github-slugger';
 import { getBrewfile } from '../lib/brewfile';
 
 const slugger = new GithubSlugger();
 const sections = (await getBrewfile()).map((s) => ({ ...s, id: slugger.slug(s.title) }));
+const total = sections.reduce((n, s) => n + s.packages.length, 0);
 ---
 
-{
-  sections.map(({ id, title, packages, extensions }) => (
-    <>
-      <h2 id={id}>{title}</h2>
-      <table>
-        <tbody>
-          {packages.map((p) => (
-            <tr>
-              <td class="w-2/5">{p.homepage ? <a href={p.homepage}>{p.name}</a> : p.name}</td>
-              <td>{p.description}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {extensions.length > 0 && (
-        <p>
-          VS Code extensions:{' '}
-          {extensions.map((name, i) => (
-            <>
-              {i > 0 && ', '}
-              <code>{name}</code>
-            </>
-          ))}
-        </p>
-      )}
-    </>
-  ))
-}
+<div class="cols wide-rail" data-apps>
+  <div>
+    <div data-pagefind-ignore>
+      <input
+        type="text"
+        class="filter"
+        placeholder="Filter by name or what it does"
+        aria-label="Filter apps"
+        autocomplete="off"
+        spellcheck="false"
+        data-filter
+      />
+      <div class="groups">
+        <button type="button" aria-pressed="true" data-group="">All</button>
+        {
+          sections.map((s) => (
+            <button type="button" aria-pressed="false" data-group={s.id}>
+              {s.title}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    {
+      sections.map((s) => (
+        <section data-section={s.id}>
+          <h2 id={s.id}>{s.title}</h2>
+          {s.packages.map((p) => {
+            const id = `app-${p.line.replace(/[^a-z0-9]+/gi, '-')}`;
+            return (
+              <div class="app" data-find={`${p.name} ${p.description}`.toLowerCase()}>
+                <input type="checkbox" id={id} value={p.line} autocomplete="off" />
+                <label for={id}>
+                  <b>{p.name}</b>
+                  <span>{p.description}</span>
+                </label>
+                {p.homepage && (
+                  <a href={p.homepage} rel="noopener" aria-label={`${p.name} website`}>
+                    Site
+                  </a>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      ))
+    }
+    <p data-none hidden>Nothing matches. Try "terminal" or "database".</p>
+  </div>
+  <div class="rail picks" data-pagefind-ignore data-total={total}>
+    <p data-count aria-live="polite">{total} in total. Nothing ticked yet.</p>
+    <div data-picked hidden>
+      <pre data-command></pre>
+      <button type="button" class="copy" data-copy="">Copy</button>
+      <button type="button" class="copy" data-clear>Clear</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/apps';
+</script>

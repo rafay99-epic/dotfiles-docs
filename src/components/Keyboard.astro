@@ -1,0 +1,28 @@
+---
+// Keyboard.astro — the keyboard. Needs a <Screen /> next to it, and an element
+// with data-board around both: see src/scripts/keyboard.ts.
+//
+// The keys are drawn in the browser. Without JavaScript the tables on the
+// Windows and Terminal pages have every shortcut.
+---
+
+<div data-pagefind-ignore>
+  <div class="tasks" data-tasks></div>
+  <div class="board">
+    <div class="keyboard" data-keys></div>
+    <p class="hint">
+      Click a key or type it. The windows on the screen are live, so click and drag them too.
+    </p>
+    <slot />
+  </div>
+  <noscript>
+    <p>
+      The keyboard needs JavaScript. Every shortcut is also listed on
+      <a href="/windows">Windows and shortcuts</a> and <a href="/terminal">Terminal</a>.
+    </p>
+  </noscript>
+</div>
+
+<script>
+  import '../scripts/keyboard';
+</script>

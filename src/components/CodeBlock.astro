@@ -1,50 +1,25 @@
 ---
-// CodeBlock.astro — a code block with header (label + copy button) and a
-// Shiki-highlighted body.
+// CodeBlock.astro — a command or a file, with a Copy button.
 //
-// Usage (preferred — prop form, no MDX parsing of the body):
-//   <CodeBlock title="Quick install" lang="bash" code={`brew install starship`} />
+//   <CodeBlock title="Continue" code="~/dotfiles/install.sh" />
 //
-// Legacy slot form still works for plain text that needs no highlighting:
-//   <CodeBlock title="Output">…</CodeBlock>
-//
-// `copy` overrides clipboard text; falls back to `code` (or slot text).
-// `lang` defaults to `bash` — set it for json/yaml/toml/javascript bodies.
+// `title` says what it is for. `lang` defaults to bash.
 
 import { Code } from 'astro:components';
 import type { BuiltinLanguage } from 'shiki';
 
 interface Props {
   title?: string;
-  copy?: string;
-  code?: string;
-  /** Shiki built-in language id (bash, json, yaml, toml, fish, plist,
-   *  javascript, …). See https://shiki.style/languages */
+  code: string;
+  /** Shiki language id: https://shiki.style/languages */
   lang?: BuiltinLanguage;
 }
 
-const { title = 'bash', copy, code, lang = 'bash' } = Astro.props;
-const clipboardText = copy ?? code;
+const { title, code, lang = 'bash' } = Astro.props;
 ---
 
-<div class="code-block-wrap">
-  <div class="code-header">
-    <span class="text-tn-sub text-xs">{title}</span>
-    {
-      clipboardText && (
-        <button class="copy-btn" data-code={clipboardText}>
-          Copy
-        </button>
-      )
-    }
-  </div>
-  {
-    code !== undefined ? (
-      <Code code={code} lang={lang} theme="tokyo-night" wrap={false} />
-    ) : (
-      <pre class="code-body">
-        <slot />
-      </pre>
-    )
-  }
+{title && <p class="run-title">{title}</p>}
+<div class="run">
+  <Code code={code} lang={lang} theme="tokyo-night" />
+  <button type="button" class="copy" data-copy={code}>Copy</button>
 </div>

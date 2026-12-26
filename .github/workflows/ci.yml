@@ -43,6 +43,9 @@ jobs:
       - name: ESLint
         run: bun run lint
 
+      - name: Tests
+        run: bun test
+
       - name: Prettier (format:check)
         run: bun run format:check
 

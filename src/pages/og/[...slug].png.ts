@@ -54,11 +54,11 @@ interface Props {
 // Token colours pulled from the Tokyo Night palette in global.css. Kept inline
 // rather than imported so the endpoint stays free of style-side coupling.
 const TN = {
-  bg: '#1a1b26',
-  bg2: '#24283b',
-  border: '#414868',
-  fg: '#c0caf5',
-  sub: '#9aa5ce',
+  bg: '#000000',
+  bg2: '#141726',
+  border: '#343b5e',
+  fg: '#ffffff',
+  sub: '#c0caf5',
   blue: '#7aa2f7',
   yellow: '#e0af68',
 } as const;
@@ -76,7 +76,7 @@ function buildCard(title: string, section: string, url: string) {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '64px 72px',
-        background: `linear-gradient(135deg, ${TN.bg} 0%, ${TN.bg2} 100%)`,
+        background: TN.bg,
         color: TN.fg,
         fontFamily: 'Inter',
       },

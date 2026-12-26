@@ -1,252 +1,87 @@
 ---
-// DocLayout.astro — every documentation page (MDX or .astro) uses this.
-// Sidebar on desktop, mobile drawer on small screens, content area in middle.
+// DocLayout.astro — a page from src/content/docs: menu, text, and a rail that
+// holds "On this page" or, on pages with the keyboard, the screen.
 
 import BaseLayout from './BaseLayout.astro';
+import Keyboard from '../components/Keyboard.astro';
+import Screen from '../components/Screen.astro';
 import Sidebar from '../components/Sidebar.astro';
-import MobileHeader from '../components/MobileHeader.astro';
-import MobileNav from '../components/MobileNav.astro';
-import BackToTop from '../components/BackToTop.astro';
-import Footer from '../components/Footer.astro';
 import Toc from '../components/Toc.astro';
-import { adjacent } from '../lib/nav';
 import type { DocHeading } from '../lib/headings';
 import { relativeDate } from '../lib/lastUpdated';
-import { Icon } from 'astro-icon/components';
+import { adjacent } from '../lib/nav';
+import type { TaskName } from '../lib/shortcuts';
 
 interface Props {
   title: string;
   description?: string | undefined;
-  /** Override the auto-detected current path for highlight/adjacent-page lookup. */
-  currentPath?: string | undefined;
-  /** Extracted page headings for the right-rail "On this page" TOC. */
-  headings?: DocHeading[] | undefined;
-  /** GitHub edit-this-page URL (deep links to the file in /edit/ mode). */
-  editUrl?: string | undefined;
+  /** For "On this page". Empty leaves it out. */
+  headings: DocHeading[];
+  /** Tabs of the keyboard. Without them the page has none. */
+  keyboard?: TaskName[] | undefined;
+  /** Opens the file on GitHub, in edit mode. */
+  editUrl: string;
   /** ISO timestamp of the last commit that touched this page. */
   lastUpdated?: string | undefined;
-  /** Absolute URL of the per-page OG image (rendered by /og/[...slug].png.ts). */
-  ogImage?: string | undefined;
+  ogImage: string;
 }
 
-const { title, description, headings = [], editUrl, lastUpdated, ogImage } = Astro.props;
-const currentPath = (Astro.props.currentPath ?? Astro.url.pathname).replace(/\/$/, '') || '/';
-const { prev, next } = adjacent(currentPath);
-const lastUpdatedRel = lastUpdated ? relativeDate(lastUpdated) : null;
+const { title, description, headings, keyboard, editUrl, lastUpdated, ogImage } = Astro.props;
+const { prev, next } = adjacent(Astro.url.pathname.replace(/\/$/, '') || '/');
+const toc = headings.filter((h) => h.depth <= 3);
+const layout = keyboard ? 'cols wide-rail' : toc.length > 0 ? 'cols' : 'cols no-rail';
 ---
 
 <BaseLayout title={title} description={description} ogImage={ogImage}>
-  <MobileHeader />
-  <MobileNav />
-
-  <div class="flex">
+  <div class="doc">
     <Sidebar />
+    <main id="main" tabindex="-1" class="prose" data-board={keyboard?.join(',')}>
+      {/* Only this part is searched. */}
+      <div data-pagefind-body data-pagefind-meta={`title:${title}`}>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+        {keyboard && <Keyboard />}
+        <div class={layout}>
+          <article>
+            {
+              toc.length > 0 && (
+                <details class="toc-small" data-pagefind-ignore>
+                  <summary>On this page</summary>
+                  <Toc headings={toc} />
+                </details>
+              )
+            }
+            <slot />
+          </article>
+          {
+            layout !== 'cols no-rail' && (
+              <div class="rail" data-pagefind-ignore>
+                {keyboard && <Screen />}
+                {toc.length > 0 && <Toc headings={toc} />}
+              </div>
+            )
+          }
+        </div>
+      </div>
 
-    <main
-      id="main"
-      tabindex="-1"
-      class="flex-1 min-w-0 px-5 lg:px-12 py-8 lg:py-10 max-w-4xl mx-auto w-full"
-    >
-      {
-        /* data-pagefind-body scopes the search index to only the article
-          content (excludes sidebar/header/footer). title + url are auto-
-          extracted from the page; section comes from the meta hint. */
-      }
-      <article class="prose-doc" data-pagefind-body data-pagefind-meta={`title:${title}`}>
-        <slot />
-      </article>
-
-      {
-        /* Mobile/tablet inline TOC fallback — visible below the heading on
-          screens where the right rail is hidden. */
-      }
-      {
-        headings && headings.length > 0 && (
-          <details class="toc-inline xl:hidden">
-            <summary>On this page</summary>
-            <ul>
-              {headings
-                .filter((h) => h.depth === 2 || h.depth === 3)
-                .map((h) => (
-                  <li class={`toc-depth-${h.depth}`}>
-                    <a href={`#${h.slug}`}>{h.text}</a>
-                  </li>
-                ))}
-            </ul>
-          </details>
-        )
-      }
-
-      {
-        /* Prev / Next pager — wires the menu into a linear reading
-          experience. When only one direction exists (first or last page in the
-          flow), the single card spans both grid columns so it doesn't hang
-          lonely on one side of the layout. */
-      }
-      {
-        (prev || next) && (
-          <nav
-            class="mt-16 pt-6 border-t border-tn-border grid grid-cols-1 sm:grid-cols-2 gap-4"
-            aria-label="Pagination"
-          >
-            {prev ? (
-              <a
-                href={prev.path}
-                class={`block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline ${next ? '' : 'sm:col-span-2'}`}
-              >
-                <div class="flex items-center gap-2 text-tn-sub text-xs mb-1">
-                  <Icon name="lucide:arrow-left" class="w-3 h-3" />
-                  Previous
-                </div>
-                <div class="text-tn-fg font-semibold text-sm">{prev.label}</div>
-              </a>
-            ) : (
-              /* Spacer so the Next card stays right-aligned in the 2-col grid. */
-              <div class="hidden sm:block" aria-hidden="true" />
-            )}
-            {next ? (
-              <a
-                href={next.path}
-                class={`block p-4 bg-tn-bg2 border border-tn-border rounded-xl hover:border-tn-blue/50 transition-colors no-underline text-right ${prev ? '' : 'sm:col-span-2'}`}
-              >
-                <div class="flex items-center justify-end gap-2 text-tn-sub text-xs mb-1">
-                  Next
-                  <Icon name="lucide:arrow-right" class="w-3 h-3" />
-                </div>
-                <div class="text-tn-fg font-semibold text-sm">{next.label}</div>
-              </a>
-            ) : /* Symmetric placeholder when there is no Next. The Previous card
-                 already spans both columns via `sm:col-span-2` above. */
-            null}
-          </nav>
-        )
-      }
-
-      {
-        /* Page meta — Edit on GitHub + last-updated. Sits between the prev/next
-          pager and the global Footer. */
-      }
-      {
-        (editUrl || lastUpdatedRel) && (
-          <div class="page-meta">
-            {editUrl && (
-              <a href={editUrl} target="_blank" rel="noopener noreferrer" class="page-meta-edit">
-                <Icon name="lucide:pencil" class="w-3.5 h-3.5" />
-                Edit this page on GitHub
-              </a>
-            )}
-            {lastUpdatedRel && lastUpdated && (
-              <span class="page-meta-updated">
-                Last updated <time datetime={lastUpdated}>{lastUpdatedRel}</time>
-              </span>
-            )}
-          </div>
-        )
-      }
-
-      <Footer />
+      <nav class="pager" aria-label="Previous and next page">
+        {prev ? <a href={prev.path}>← {prev.label}</a> : <span />}
+        {next && <a href={next.path}>{next.label} →</a>}
+      </nav>
+      <div class="meta">
+        <a href={editUrl} rel="noopener">Edit this page on GitHub</a>
+        {
+          lastUpdated && (
+            <span>
+              Updated <time datetime={lastUpdated}>{relativeDate(lastUpdated)}</time>
+            </span>
+          )
+        }
+      </div>
     </main>
-
-    <Toc headings={headings} />
   </div>
-
-  <BackToTop />
 </BaseLayout>
 
-<style is:global>
-  /* MDX prose styling — applied via .prose-doc wrapper so we only style
-     authored content, not chrome. */
-  .prose-doc h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--color-tn-fg);
-    margin-bottom: 0.75rem;
-  }
-  .prose-doc h2 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--color-tn-fg);
-    margin: 2rem 0 0.75rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--color-tn-border);
-  }
-  .prose-doc h3 {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--color-tn-fg);
-    margin: 1.5rem 0 0.5rem;
-  }
-  .prose-doc p {
-    color: var(--color-tn-sub);
-    line-height: 1.7;
-    margin: 0.75rem 0;
-  }
-  .prose-doc a {
-    color: var(--color-tn-blue);
-    text-decoration: none;
-  }
-  .prose-doc a:hover {
-    text-decoration: underline;
-  }
-  .prose-doc strong {
-    color: var(--color-tn-fg);
-    font-weight: 600;
-  }
-  .prose-doc ul,
-  .prose-doc ol {
-    color: var(--color-tn-sub);
-    line-height: 1.7;
-    padding-left: 1.5rem;
-    margin: 0.75rem 0;
-  }
-  .prose-doc ul {
-    list-style: disc;
-  }
-  .prose-doc ol {
-    list-style: decimal;
-  }
-  .prose-doc li {
-    margin: 0.25rem 0;
-  }
-  .prose-doc table {
-    margin: 1rem 0;
-  }
-  .prose-doc :not(pre) > code {
-    background: var(--color-tn-bg2);
-    border: 1px solid var(--color-tn-border);
-    color: var(--color-tn-cyan);
-    padding: 0.1rem 0.45rem;
-    border-radius: 0.3rem;
-    font-size: 0.85em;
-  }
-  .prose-doc pre {
-    background: var(--color-tn-bg2);
-    border: 1px solid var(--color-tn-border);
-    border-radius: 0.75rem;
-    padding: 0.875rem 1rem;
-    overflow-x: auto;
-    margin: 0.75rem 0;
-  }
-  .prose-doc blockquote {
-    border-left: 3px solid var(--color-tn-blue);
-    padding-left: 1rem;
-    color: var(--color-tn-sub);
-    margin: 1rem 0;
-    font-style: italic;
-  }
-  .prose-doc hr {
-    border: none;
-    border-top: 1px solid var(--color-tn-border);
-    margin: 2rem 0;
-  }
-  .prose-doc kbd {
-    background: var(--color-tn-bg3);
-    border: 1px solid var(--color-tn-border);
-    border-bottom-width: 2px;
-    padding: 0.05rem 0.4rem;
-    border-radius: 0.25rem;
-    font-size: 0.8em;
-    font-family: var(--font-mono);
-    color: var(--color-tn-fg);
-  }
-</style>
+<script>
+  import '../scripts/checklist';
+</script>

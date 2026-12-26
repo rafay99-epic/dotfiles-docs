@@ -1,0 +1,32 @@
+---
+// Header.astro — the bar on every page. On small screens the links go away and
+// the search palette, which lists every page, is the menu.
+
+const links = [
+  { label: 'Install', path: '/install' },
+  { label: 'Apps', path: '/apps' },
+  { label: 'Terminal', path: '/terminal' },
+  { label: 'Windows', path: '/windows' },
+  { label: 'macOS', path: '/macos' },
+];
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class="top">
+  <a class="logo" href="/">dotfiles</a>
+  <nav aria-label="Main">
+    {
+      links.map((l) => (
+        <a href={l.path} aria-current={l.path === currentPath ? 'page' : undefined}>
+          {l.label}
+        </a>
+      ))
+    }
+    <a href="https://github.com/rafay99-epic/dotfiles" rel="noopener">GitHub</a>
+  </nav>
+  <button type="button" class="find" data-search-open>
+    <span class="wide">Search</span>
+    <span class="wide keys"><kbd class="sy">⌘</kbd><kbd>K</kbd></span>
+    <span class="narrow">Menu and search</span>
+  </button>
+</header>

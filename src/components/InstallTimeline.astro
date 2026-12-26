@@ -1,0 +1,155 @@
+---
+// InstallTimeline.astro — what the installer does at each moment, and when it
+// needs you. The times are from a real run on a clean Mac, December 2026.
+
+/** `you` marks what you type or do. */
+type Line = string | { you: string };
+interface Step {
+  /** Seconds after the start. */
+  at: number;
+  title: string;
+  auto?: true;
+  lines: Line[];
+}
+
+const END = 1367;
+const steps: Step[] = [
+  {
+    at: 0,
+    title: 'Mac password',
+    lines: [
+      '❯ curl -fsSL https://dotfiles.rafay99.com/install.sh | bash',
+      'Password:',
+      { you: 'you type it once' },
+      '',
+      "Apple's Command Line Tools install by themselves.",
+    ],
+  },
+  {
+    at: 124,
+    title: 'Four questions',
+    lines: [
+      'Where do you keep your code projects? [~/Code]',
+      { you: 'Enter' },
+      'Your name:',
+      { you: 'Enter' },
+      'Your email:',
+      { you: 'Enter' },
+      'Name for this Mac: [Prometheus Macbook]',
+      { you: 'Enter' },
+    ],
+  },
+  {
+    at: 234,
+    title: 'Sign-ins',
+    lines: [
+      'Ctrl+C skips a sign-in',
+      '',
+      { you: 'GitHub' },
+      'for the private repos',
+      { you: 'EnvPilot' },
+      'for saved keys and logins',
+      { you: 'Mac password' },
+      'for the apps that install system files',
+    ],
+  },
+  {
+    at: 320,
+    title: 'Walk away',
+    auto: true,
+    lines: [
+      'In this order:',
+      '  Homebrew packages and apps',
+      "  apps Homebrew doesn't have",
+      '  your keys and logins',
+      '  dotfiles linked into place',
+      '  shells and Neovim',
+      '  AI agents',
+      '  Flutter, Android, Xcode',
+      '  macOS settings',
+    ],
+  },
+  {
+    at: 1355,
+    title: 'One last question',
+    lines: [
+      'EnvPilot API key for OpenCode:',
+      { you: 'paste it' },
+      '',
+      'Then a summary of what was installed and what was not.',
+    ],
+  },
+];
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+---
+
+<div class="timeline" data-timeline data-end={END}>
+  <div class="clock">
+    <output data-time>0:00</output>
+    <span data-state>Stay close for the first five minutes.</span>
+  </div>
+  <div class="track" data-pagefind-ignore>
+    <div class="segments">
+      {
+        steps.map((s, i) => (
+          <i
+            class={s.auto ? 'auto' : undefined}
+            style={`flex:${(steps[i + 1]?.at ?? END) - s.at}`}
+          />
+        ))
+      }
+    </div>
+    <input
+      type="range"
+      min="0"
+      max={END}
+      value="0"
+      autocomplete="off"
+      aria-label="Time since you started the installer"
+      data-range
+    />
+  </div>
+  <div class="legend">
+    <span><i></i>Needs you</span>
+    <span><i class="auto"></i>Runs by itself</span>
+    <span>Measured on a clean Mac. Xcode and your sign-ins add to it.</span>
+  </div>
+  <div class="steps">
+    <ol>
+      {
+        steps.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              data-step={s.at}
+              data-auto={s.auto}
+              aria-current={i === 0 ? 'step' : undefined}
+            >
+              <time>{clock(s.at)}</time>
+              {s.title}
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      steps.map((s, i) => (
+        <div class="terminal" data-panel hidden={i > 0}>
+          {s.lines.map((line) =>
+            typeof line === 'string' ? (
+              <div class="line">{line || ' '}</div>
+            ) : (
+              <div>
+                <span class="you">{line.you}</span>
+              </div>
+            ),
+          )}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import '../scripts/timeline';
+</script>

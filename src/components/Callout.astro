@@ -38,7 +38,7 @@ const colorFor: Record<string, string> = {
     class={`w-5 h-5 shrink-0 mt-0.5 ${colorFor[type]}`}
     aria-hidden="true"
   />
-  <div class="text-sm text-tn-sub leading-relaxed">
+  <div>
     {title && <div class="callout-title">{title}</div>}
     <slot />
   </div>

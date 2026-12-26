@@ -16,40 +16,17 @@ For _where the values live once you've answered_, see [Configuration](/configura
 
 A full install puts **five layers** of software on your Mac, in this order:
 
-1. **Homebrew + Brewfile packages** — CLI tools (bat, eza, fzf, jq, atuin, zstd, pv…), language runtimes (nvm, rbenv, openjdk), and the Nerd Font.
+1. **Homebrew + Brewfile packages** — CLI tools (bat, eza, fzf, jq, atuin…), language runtimes (nvm, rbenv, openjdk), and the Nerd Font.
 2. **Window manager** — your choice: [AeroSpace](/installing/desktop) (tiling, i3-style) or OmniWM (BSP/dwindle). You can also pick "none" and keep the macOS default.
 3. **Status bar** — SketchyBar, with the Tokyo Night config.
 4. **Terminal + shells** — [Ghostty](/installing/terminal) as the GPU terminal, both Zsh and Fish set up as primary shells (mirrored configs), Starship as the prompt.
 5. **macOS preferences** — `defaults write` tweaks for the Dock, Finder, screenshots, telemetry, etc. (See [macOS tweaks](/configuration/macos).)
 
-Each layer is its own **install module** under `install.d/`, so you can pick what you want via the interactive picker — see [How to install](/installation) for the controls.
+One command installs all of it. See [How to install](/installation).
 
-## How the install pieces are linked
+## The order
 
-The install layers depend on each other in this order:
-
-```
-prereqs → configure (wizard) → wm → homebrew → apps
-                                              ↓
-                                            macos
-                                              ↓
-                                           symlinks
-                                              ↓
-                                           launchd
-                                              ↓
-                                            shells
-                                              ↓
-                                          sketchybar
-```
-
-Specifically:
-
-- **prereqs** runs first, always — installs Xcode Command Line Tools.
-- **configure** runs second, always — asks you the [wizard questions](/questions) and writes `~/.config/dotfiles/local.env`.
-- **wm** is picked before **homebrew** because the WM choice decides which `Brewfile.aerospace` / `Brewfile.omniwm` overlay is also installed.
-- **symlinks** is what wires every config in this repo into `~/.config/` and `~/.local/bin/`. See [Symlinks](/installing/symlinks).
-- **launchd** is conditional — only fires when the wizard answers `HAS_TIMEMACHINE_NAS=true` or `ENABLE_SORT_DOWNLOADS=true`. See [Configuration](/configuration).
-- **sketchybar** is last because it needs both the packages (`brew install sketchybar`) and the config symlinks already in place.
+The installer asks its questions and sign-ins first, then runs `homebrew`, `apps`, `secrets`, `symlinks`, `shells`, `agents`, `mobile` and `macos`. See [Maintenance](/configuration/maintenance#maint-install-modules) for what each one does.
 
 <Callout type="info" title="Idempotent by design">
   Every module is re-runnable. On a second pass, `install.sh` reports "already installed" for things

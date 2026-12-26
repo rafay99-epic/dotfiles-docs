@@ -89,7 +89,7 @@ The sidebar is opinionated. Pages live under one of four sections, in reading or
 1. **Installing** — what tools, apps, fonts, WMs, etc. land on a Mac.
 2. **Installation** — how to actually run the installer (the one-liner, flags, what happens).
 3. **Asking important questions** — the first-run wizard, every question, what each controls.
-4. **Configuration** — `~/.config/dotfiles/local.env` and per-feature settings (NAS, Time Machine, macOS, etc.).
+4. **Configuration** — `~/.config/dotfiles/local.env` and per-feature settings (macOS, maintenance, etc.).
 
 Plus a **Reference** group for the gallery.
 

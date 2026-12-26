@@ -1,6 +1,6 @@
 ---
 title: Installation — how to actually run it
-description: The single curl one-liner, the manual git-clone path, dry-run preview, --only and --skip flag selection, and what to expect in the first few seconds.
+description: One command sets up the whole Mac. What it asks, what it does by itself, and how to repair one part.
 section: installation
 order: 1
 ---
@@ -8,10 +8,7 @@ order: 1
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-This page is about **running the installer**. For the inventory of what gets installed, see [Installing](/installing).
-For the questions you'll be asked the first time, see [Asking important questions](/questions).
-
-## The one command
+One command sets up the whole Mac. There is no menu to pick from. For what lands on your Mac, see [Installing](/installing).
 
 <CodeBlock
   title="One-liner — paste into Terminal"
@@ -19,88 +16,35 @@ For the questions you'll be asked the first time, see [Asking important question
   code={`curl -fsSL https://dotfiles.rafay99.com/install.sh | bash`}
 />
 
-That's it. The URL serves a small bootstrap script that clones the repo to `~/dotfiles` then hands off to the real installer at `~/dotfiles/install.sh`.
+It clones the repo to `~/dotfiles` and runs `~/dotfiles/install.sh`.
 
 ## What happens, in order
 
-When you run the one-liner (or `./install.sh` from a manual clone), the installer goes through these phases in order:
+1. **Command Line Tools**: installed first if they are missing.
+2. **Four questions**: your code folder, git name, git email and a name for this Mac. Only asked once.
+3. **Sign-ins and password**: your Apple account has to be signed in already. If it isn't, the installer opens the App Store and stops. Sign in and run it again. Then GitHub, EnvPilot and your Mac password. Ctrl+C skips GitHub or EnvPilot.
+4. **Everything else, by itself**: Homebrew packages and apps, keys, dotfiles, AI agent setup, Xcode, Flutter, Android, and the macOS settings. You can walk away.
+5. **MCP sign-ins**: your saved MCP servers open their sign-in pages.
+6. **Summary**: what was installed, and the command that fixes anything that failed.
 
-1. **Prereqs check** — confirms macOS, prompts to install Xcode Command Line Tools if missing.
-2. **First-run config wizard** — asks ~7 questions (code directory, git identity, NAS yes/no, Time Machine, auto-sort Downloads, archive-project) and writes your answers to `~/.config/dotfiles/local.env`. **Re-runs of `install.sh` skip this step** — see [Asking important questions](/questions).
-3. **Interactive module picker** — choose which install modules to run (Homebrew, window manager, symlinks, LaunchAgents, macOS tweaks, …). Default selection is "symlinks only" on first run.
-4. **Each selected module runs** — modules whose feature you said "no" to in the wizard skip themselves silently.
-5. **Summary** — what was installed, what was already up to date, what (if anything) errored.
-
-## Flags worth knowing
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Flag</th>
-        <th>What it does</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`--dry-run`</td>
-        <td>
-          Preview every action without making any changes. Symlinks aren't created, Homebrew isn't
-          invoked, no `defaults write` runs.
-        </td>
-      </tr>
-      <tr>
-        <td>`--yes` / `-y`</td>
-        <td>Run all modules, auto-confirm every sub-prompt. Skips the picker.</td>
-      </tr>
-      <tr>
-        <td>`--only=symlinks,macos`</td>
-        <td>Run only these modules (skips the picker). Mutually exclusive with `--skip`.</td>
-      </tr>
-      <tr>
-        <td>`--skip=wm,homebrew`</td>
-        <td>Run everything *except* these.</td>
-      </tr>
-      <tr>
-        <td>`--reconfigure`</td>
-        <td>
-          Re-run the wizard, re-asking every question. Use this to change your NAS, fix a typo, flip
-          a feature on/off.
-        </td>
-      </tr>
-      <tr>
-        <td>`--modules`</td>
-        <td>Print the module list and exit.</td>
-      </tr>
-      <tr>
-        <td>`--man`</td>
-        <td>Open the full manpage.</td>
-      </tr>
-      <tr>
-        <td>`--help`</td>
-        <td>Short usage summary.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<Callout type="warn" title="After the first install, the wizard does not re-prompt">
-  Once `~/.config/dotfiles/local.env` exists, running `./install.sh` again loads it silently and
-  goes straight to the module picker. To re-ask every question, pass `--reconfigure`. The runtime
-  prints a yellow banner so you'll always know which mode you're in. See [Reconfigure
-  later](/questions/reconfigure) for the full story.
+<Callout type="info" title="Safe to re-run">
+  Stopped or failed halfway? Run `./install.sh` again. It continues with the parts that are not
+  done. After a complete install, another run checks everything, applies the macOS settings again,
+  and keeps the keys and logins already on the Mac.
 </Callout>
 
-## How the installation script links into the rest
+## Options
 
-- It **calls into the wizard** — `install.d/05-configure.sh` — which is documented under [Asking important questions](/questions).
-- The wizard's answers land in [Your local.env](/configuration), which every other script (sort-downloads, archive-project, the install modules themselves) reads at runtime.
-- The picker source-of-truth is `install.d/01-menu.sh` — a pure-bash arrow-key picker, no `whiptail` / `dialog` dependency.
-- Each module is `install.d/NN-name.sh` exposing one function `module_<name>()`. The orchestrator (`install.sh` at the repo root) sources them in dependency order.
+- `./install.sh --dry-run` shows what it would do and changes nothing.
+- `./install.sh --reconfigure` asks the four questions again.
+- `./install.sh --only=mobile` runs one part, to repair it. Separate several with commas.
+- `./install.sh --man` opens the man page, and `--help` prints a short summary.
+
+The parts are `homebrew`, `apps`, `secrets`, `symlinks`, `shells`, `agents`, `mobile` and `macos`.
 
 ## Where to go next
 
-- **[Quick install](/installation/quick)** — just the command, nothing else.
-- **[Manual install](/installation/manual)** — `git clone` + `./install.sh` if you'd rather see the repo before running anything.
-- **[Multi-machine portability](/installation/portability)** — no `/Users/<name>/` baked anywhere, works on any Mac with any username.
-- **[Asking important questions](/questions)** — what the wizard will ask you the first time.
+- **[Quick install](/installation/quick)**: the one-liner.
+- **[Manual install](/installation/manual)**: clone the repo first, then run it.
+- **[Portability](/installation/portability)**: why it works with any username.
+- **[The questions](/questions)**: what it asks the first time.

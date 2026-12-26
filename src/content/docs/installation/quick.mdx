@@ -1,6 +1,6 @@
 ---
 title: Quick install — the one-line curl
-description: One command, no cloning, no setup. Handles Homebrew, packages, symlinks, and shell config, then drops you into the first-run wizard.
+description: One command sets up the whole Mac. It asks its questions first, then runs by itself.
 section: installation
 order: 2
 ---
@@ -8,7 +8,7 @@ order: 2
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-Paste one command into Terminal. It clones the repo to `~/dotfiles`, then hands off to `~/dotfiles/install.sh`. No prior setup required.
+Paste one command into Terminal. It clones the repo to `~/dotfiles`, then runs `~/dotfiles/install.sh`.
 
 <CodeBlock
   title="One-liner — paste into Terminal"
@@ -17,96 +17,28 @@ Paste one command into Terminal. It clones the repo to `~/dotfiles`, then hands 
 />
 
 <Callout type="warn">
-  After install, **open a new terminal tab** and **log out / log back in** so AeroSpace and
-  SketchyBar launch at login.
+  After it finishes, **open a new terminal tab** and **log out and back in** so every setting takes
+  effect.
 </Callout>
 
 ## What happens, in order
 
-1. **Prereqs check** — confirms macOS, prompts to install Xcode Command Line Tools if missing.
-2. **First-run config wizard** — asks ~7 questions (code directory, git identity, NAS yes/no, Time Machine, auto-sort Downloads, archive-project) and writes your answers to `~/.config/dotfiles/local.env`. Your personal values stay on your machine, never in the repo.
-3. **Module picker** — the default selection is "symlinks only" on first run. Pick the rest with the arrow keys.
-4. **Each selected module runs** — modules whose feature you said "no" to in the wizard skip themselves silently.
-5. **Summary** — what was installed, what was already up to date, what (if anything) errored.
+1. **Command Line Tools**: installed first if they are missing.
+2. **Four questions**: your code folder, git name, git email and a name for this Mac. Only asked once.
+3. **Sign-ins and password**: your Apple account has to be signed in already. If it isn't, the installer opens the App Store and stops. Sign in and run it again. Then GitHub, EnvPilot and your Mac password. Ctrl+C skips GitHub or EnvPilot.
+4. **Everything else, by itself**: Homebrew packages and apps, keys, dotfiles, AI agent setup, Xcode, Flutter, Android, and the macOS settings. You can walk away.
+5. **MCP sign-ins**: your saved MCP servers open their sign-in pages.
+6. **Summary**: what was installed, and the command that fixes anything that failed.
 
-<Callout type="warn" title="The wizard only prompts on the FIRST install">
-  Once `~/.config/dotfiles/local.env` exists, re-running `./install.sh` loads it silently (one
-  yellow line: `→ Loaded existing config — pass --reconfigure to re-ask`) and goes straight to the
-  module picker — it does not re-prompt. To re-ask every question, run `./install.sh --reconfigure`.
-  Your current values are pre-filled as defaults; press Enter to keep each one.
-</Callout>
-
-## The wizard questions, at a glance
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Question</th>
-        <th>What it controls</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>**Where do you keep your code?**</td>
-        <td>`CODE_DIR` — scanned by `archive-project`, used by the `dev` alias</td>
-      </tr>
-      <tr>
-        <td>**Your name / email**</td>
-        <td>
-          Written to `~/.gitconfig.local` (which the committed `.gitconfig` includes via
-          `[include]`)
-        </td>
-      </tr>
-      <tr>
-        <td>**Do you have a NAS?**</td>
-        <td>If no, every NAS-related piece skips itself silently</td>
-      </tr>
-      <tr>
-        <td>**NAS IP / username / share**</td>
-        <td>
-          Substituted into `nas/truenas-media.inetloc.template` at install time so the rendered
-          Login Item points at YOUR NAS
-        </td>
-      </tr>
-      <tr>
-        <td>**Time Machine to NAS?**</td>
-        <td>
-          If yes: install the monthly LaunchDaemon, disable Apple's hourly schedule, link
-          `tm-status` / `tm-backup` helpers
-        </td>
-      </tr>
-      <tr>
-        <td>**Auto-sort Downloads?**</td>
-        <td>
-          Install `sort-downloads`; optionally also install the LaunchAgent that fires it in the
-          background
-        </td>
-      </tr>
-      <tr>
-        <td>**Install archive-project?**</td>
-        <td>Manual tool to move stale code projects to the NAS; only useful with `HAS_NAS=true`</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-For the full per-question walkthrough see [Asking important questions](/questions).
-
-## Preview before committing
-
-If you'd rather see what the installer is going to do first:
+## Look before you run it
 
 ```bash
-./install.sh --dry-run
-./install.sh --help
+git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
+~/dotfiles/install.sh --dry-run
 ```
-
-`--dry-run` previews every action without making any changes — symlinks aren't created, Homebrew isn't invoked, no `defaults write` runs. Combine with `--only=` or `--skip=` from the [manual install](/installation/manual) page to scope the preview.
 
 ## Where to go next
 
-- **[Manual install](/installation/manual)** — `git clone` if you'd rather see the repo before running anything.
-- **[Multi-machine portability](/installation/portability)** — why the same clone works on any Mac, any username.
-- **[Asking important questions](/questions)** — every wizard prompt explained.
-- **[Installing — what gets installed](/installing)** — the inventory of brews, casks, fonts, and configs.
+- **[Manual install](/installation/manual)**: clone the repo first, then run it.
+- **[The questions](/questions)**: what it asks the first time.
+- **[What gets installed](/installing)**: the list of packages, apps and configs.

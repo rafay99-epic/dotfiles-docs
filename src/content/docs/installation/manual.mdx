@@ -1,6 +1,6 @@
 ---
 title: Manual install — git clone + ./install.sh
-description: Clone the repo first, read what you're about to run, then drive the installer with --only, --skip, --dry-run, --modules, and --man.
+description: Clone the repo first, read what you are about to run, then start the installer.
 section: installation
 order: 3
 ---
@@ -8,178 +8,34 @@ order: 3
 import Callout from '../../../components/Callout.astro';
 import CodeBlock from '../../../components/CodeBlock.astro';
 
-If you'd rather see the code before running it, clone the repo, read what you want, then run the installer manually. Same end result as the [one-liner](/installation/quick) — just without the curl-to-bash trust.
+Same result as the [one-liner](/installation/quick), but you can read the code first.
 
-<CodeBlock title="Clone and run" copy={`git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
+<CodeBlock
+  title="Clone and run"
+  copy={`git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-chmod +x install.sh
 ./install.sh`}
-  code={`# Clone
-git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
+  code={`git clone https://github.com/rafay99-epic/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+./install.sh`}
+/>
 
-# Run installer
+## Options
 
-chmod +x install.sh
-./install.sh`} />
+- `./install.sh --dry-run` shows what it would do and changes nothing.
+- `./install.sh --reconfigure` asks the four questions again.
+- `./install.sh --only=mobile` runs one part, to repair it. Separate several with commas.
+- `./install.sh --man` opens the man page, and `--help` prints a short summary.
 
-The first run will drop you into the same [first-run wizard](/installation/quick#what-happens-in-order) as the curl path, then the module picker.
+The parts are `homebrew`, `apps`, `secrets`, `symlinks`, `shells`, `agents`, `mobile` and `macos`.
 
-## Flags worth knowing
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Flag</th>
-        <th>What it does</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`--dry-run`</td>
-        <td>
-          Preview every action without making any changes. Symlinks aren't created, Homebrew isn't
-          invoked, no `defaults write` runs.
-        </td>
-      </tr>
-      <tr>
-        <td>`--yes` / `-y`</td>
-        <td>Run all modules, auto-confirm every sub-prompt. Skips the picker.</td>
-      </tr>
-      <tr>
-        <td>`--only=symlinks,macos`</td>
-        <td>Run only these modules (skips the picker). Mutually exclusive with `--skip`.</td>
-      </tr>
-      <tr>
-        <td>`--skip=wm,homebrew`</td>
-        <td>Run everything *except* these.</td>
-      </tr>
-      <tr>
-        <td>`--reconfigure`</td>
-        <td>
-          Re-run the wizard, re-asking every question. Use this to change your NAS, fix a typo, flip
-          a feature on/off.
-        </td>
-      </tr>
-      <tr>
-        <td>`--modules`</td>
-        <td>Print the available module list and exit.</td>
-      </tr>
-      <tr>
-        <td>`--man`</td>
-        <td>Open the full manpage.</td>
-      </tr>
-      <tr>
-        <td>`--help`</td>
-        <td>Short usage summary.</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-CI-friendly env-var equivalent of `--only`:
-
-```bash
-INSTALL_MODULES=symlinks,macos ./install.sh
-```
-
-## The interactive picker
-
-`install.sh` is a thin orchestrator. Each major step lives in its own `install.d/<NN-name>.sh` file that defines one function: `module_<name>()`. With no flags, the orchestrator builds a list of those modules and hands you an arrow-key picker.
-
-The picker is pure bash — no `whiptail` / `dialog` dependency, so it works on a bare macOS install before Homebrew has installed anything else.
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Key</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>
-          <kbd>↑</kbd> / <kbd>↓</kbd> (or <kbd>j</kbd> / <kbd>k</kbd>)
-        </td>
-        <td>Move the cursor</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>Space</kbd>
-        </td>
-        <td>Toggle the highlighted module</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>a</kbd>
-        </td>
-        <td>Select all</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>n</kbd>
-        </td>
-        <td>Clear all</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>r</kbd>
-        </td>
-        <td>Reset to defaults</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>Enter</kbd>
-        </td>
-        <td>Confirm and run</td>
-      </tr>
-      <tr>
-        <td>
-          <kbd>q</kbd> / <kbd>Esc</kbd>
-        </td>
-        <td>Quit without running</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-The footer shows a live `Selected: X/8` counter. The frame is redrawn flicker-free as a single `printf` per tick.
-
-## Selection precedence
-
-When multiple selection inputs are present, the orchestrator resolves them in this order (highest first):
-
-1. `--only=`
-2. `--skip=`
-3. `--yes`
-4. `$INSTALL_MODULES` env var
-5. Interactive picker (default)
-
-`--only` and `--skip` are mutually exclusive — the orchestrator errors out if both are given.
-
-<Callout type="info" title="prereqs is not in the picker">
-  The `prereqs` module (macOS / Xcode CLT / banner) has to run before anything else can, so it's
-  always on. The picker only governs the optional layers.
+<Callout type="info" title="When something fails">
+  The installer carries on, and the summary lists each failure with the command that fixes it. The
+  full Homebrew log is in `~/Library/Logs/dotfiles-brew.log`.
 </Callout>
-
-## Examples
-
-```bash
-./install.sh                          # interactive arrow-key picker
-./install.sh --dry-run                # preview every action, no changes
-./install.sh --yes                    # run all modules, auto-Y every prompt
-./install.sh --only=symlinks,macos    # run only these modules (skip picker)
-./install.sh --skip=wm,homebrew       # run everything EXCEPT these
-./install.sh --modules                # print available module list
-./install.sh --man                    # open the man page
-./install.sh --help
-```
 
 ## Where to go next
 
-- **[Quick install](/installation/quick)** — just the curl one-liner, nothing else.
-- **[Multi-machine portability](/installation/portability)** — why the same clone works on any Mac, any username.
-- **[Asking important questions](/questions)** — the wizard prompts you'll see on the first run.
-- **[Installing — what gets installed](/installing)** — the inventory of brews, casks, fonts, and configs.
+- **[Portability](/installation/portability)**: why it works with any username.
+- **[The questions](/questions)**: what it asks the first time.
+- **[Maintenance](/configuration/maintenance)**: how the installer is put together.

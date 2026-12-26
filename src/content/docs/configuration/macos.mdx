@@ -1,175 +1,44 @@
 ---
-title: macOS Tweaks — defaults write invocations applied by install.sh
-description: System preferences (Dock, Finder, screenshots, telemetry, …) applied by install.sh via defaults write, plus the manual GUI tweaks Apple won't let you script.
+title: macOS settings the installer applies
+description: Mac name, firewall, trackpad, Dock, Finder, menu bar, Spotlight and more, all applied without asking.
 section: configuration
 order: 5
 ---
 
 import Callout from '../../../components/Callout.astro';
-import CodeBlock from '../../../components/CodeBlock.astro';
 
-The install script can apply system preferences via `defaults write` so you don't have to click through System Settings. These are split into **required** (always applied) and **optional** (prompted individually).
+`./install.sh` applies all of these without asking. To run only this part, use `./install.sh --only=macos`. To drop a setting, delete its lines in `install.d/80-macos.sh`.
 
-## Required (always applied)
+- **Mac name**: the name you gave in the [questions](/questions).
+- **Firewall**: on.
+- **Trackpad**: tap to click, three fingers up for Mission Control, four fingers down for the windows of the current app, faster pointer and scrolling.
+- **Appearance**: dark mode and dark icons.
+- **Windows**: macOS's own window tiling is off, because Spaceman and Rectangle place the windows.
+- **Dock**: hides itself with no delay, no recent apps, a fixed list of apps. The old Dock is saved to your home folder first.
+- **Mission Control**: Spaces keep their order.
+- **Hot corner**: Cmd and the top-right corner locks the screen.
+- **Finder**: path bar, status bar, hidden files, file extensions, full path in the title, list view, folders first, opens to your home folder, searches the current folder, no tags, no `.DS_Store` files on network or USB drives.
+- **Screenshots**: PNG, no shadow, saved to `~/Pictures/Screenshots`.
+- **Menu bar**: seconds on the clock, battery percentage, no Rectangle or keyboard icon.
+- **Spotlight**: finds apps only.
+- **Clipboard**: Maccy keeps the last 999 items and opens at login.
+- **Siri and True Tone**: off.
+- **Apple Intelligence**: off, once you approve a profile. See below.
 
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Tweak</th>
-        <th>What it does</th>
-        <th>Why</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`Auto-hide menu bar`</td>
-        <td>Hides the native macOS menu bar so it only appears on hover</td>
-        <td>SketchyBar replaces it — having both visible wastes screen space</td>
-      </tr>
-      <tr>
-        <td>`AeroSpace at login`</td>
-        <td>Adds AeroSpace.app to your login items so it launches at boot</td>
-        <td>Tiling WM needs to be running for keybindings and workspace management</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-## Optional (prompted individually)
-
-<div class="bg-tn-bg2 border border-tn-border rounded-xl overflow-hidden my-4">
-  <table>
-    <thead>
-      <tr>
-        <th>Tweak</th>
-        <th>What it does</th>
-        <th>Command</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>`Dock: no auto-hide delay`</td>
-        <td>
-          Removes the default delay when showing/hiding the Dock — it appears and disappears
-          instantly
-        </td>
-        <td>`defaults write com.apple.dock autohide-delay -float 0`</td>
-      </tr>
-      <tr>
-        <td>`Finder: path bar`</td>
-        <td>Shows the full directory path at the bottom of every Finder window</td>
-        <td>`defaults write com.apple.finder ShowPathbar -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Finder: status bar`</td>
-        <td>Shows item count and available disk space at the bottom of Finder</td>
-        <td>`defaults write com.apple.finder ShowStatusBar -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Finder: show hidden files`</td>
-        <td>Makes dotfiles and hidden folders (like `.config`) visible in Finder</td>
-        <td>`defaults write com.apple.finder AppleShowAllFiles -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Finder: full POSIX path`</td>
-        <td>Shows the absolute path (e.g. `/Users/you/dotfiles`) in the Finder title bar</td>
-        <td>`defaults write com.apple.finder _FXShowPosixPathInTitle -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Finder: list view`</td>
-        <td>
-          Sets the default Finder view to list layout instead of icons — easier to scan file details
-        </td>
-        <td>`defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"`</td>
-      </tr>
-      <tr>
-        <td>`Finder: open to home`</td>
-        <td>New Finder windows open to your home folder (`~`) instead of Recents</td>
-        <td>`defaults write com.apple.finder NewWindowTarget -string "PfHm"`</td>
-      </tr>
-      <tr>
-        <td>`Trackpad: tap to click`</td>
-        <td>Registers a light tap on the trackpad as a click — no need to press down</td>
-        <td>
-          `defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true`
-        </td>
-      </tr>
-      <tr>
-        <td>`Screenshots: PNG format`</td>
-        <td>
-          Saves screenshots as lossless PNG instead of the default (which may vary by macOS version)
-        </td>
-        <td>`defaults write com.apple.screencapture type -string png`</td>
-      </tr>
-      <tr>
-        <td>`Screenshots: no shadow`</td>
-        <td>Removes the drop shadow from window screenshots — cleaner for docs and sharing</td>
-        <td>`defaults write com.apple.screencapture disable-shadow -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Screenshots: save location`</td>
-        <td>
-          Saves screenshots to `/Volumes/media/screenshots/` (direct to NAS) instead of cluttering
-          the Desktop. Bypasses the launchd→SMB-write trap that makes auto-sort fail for
-          non-Downloads sources. See{' '}
-          <a href="/configuration/nas#screenshots">NAS Workflow → Screenshots</a> for the full
-          story.
-        </td>
-        <td>
-          `defaults write com.apple.screencapture location -string "/Volumes/media/screenshots"`
-        </td>
-      </tr>
-      <tr>
-        <td>`Mission Control: fixed Spaces`</td>
-        <td>
-          Prevents macOS from automatically reordering your Spaces based on recent use — keeps
-          workspace order stable for AeroSpace
-        </td>
-        <td>`defaults write com.apple.dock mru-spaces -bool false`</td>
-      </tr>
-      <tr>
-        <td>`Clock: show seconds`</td>
-        <td>Displays seconds in the menu bar clock (useful for timing and debugging)</td>
-        <td>`defaults write com.apple.menuextra.clock ShowSeconds -bool true`</td>
-      </tr>
-      <tr>
-        <td>`Battery: show percentage`</td>
-        <td>Shows the exact battery percentage next to the battery icon in the menu bar</td>
-        <td>`defaults write com.apple.controlcenter BatteryShowPercentage -bool true`</td>
-      </tr>
-      <tr id="office-telemetry">
-        <td>`MS Office: disable telemetry`</td>
-        <td>
-          Stops Word, Excel, PowerPoint, Outlook, OneNote, Microsoft AutoUpdate, and the Office365
-          Service from sending diagnostic / usage data to Microsoft. Applied to all seven bundle IDs
-          in one go.
-        </td>
-        <td>
-          `defaults write com.microsoft.Word SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.Excel SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.Powerpoint SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.Outlook SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.onenote.mac SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.autoupdate2 SendAllTelemetryEnabled -bool FALSE`
-          <br />
-          `defaults write com.microsoft.Office365ServiceV2 SendAllTelemetryEnabled -bool FALSE`
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<Callout type="info">
-  After applying tweaks, the install script automatically restarts only the affected processes
-  (`Dock`, `Finder`, `SystemUIServer`) — no reboot needed. To revert any tweak, run the same command
-  with the opposite value (e.g. `-bool false` or `defaults delete`) and restart the process.
+<Callout type="warn" title="Three-finger drag is off">
+  macOS can't use three fingers for both dragging and swiping up. With three-finger drag on, Mission
+  Control moves to four fingers.
 </Callout>
+
+## Turn off Apple Intelligence
+
+macOS 27 has no single switch for it, and only you can approve a profile. The installer opens one called **No Apple Intelligence**. To open it yourself:
+
+```bash
+open ~/dotfiles/macos/no-apple-intelligence.mobileconfig
+```
+
+Then go to System Settings → General → Device Management, open the profile and click **Install**. It turns off Writing Tools, Genmoji, Image Playground, ChatGPT, inline predictions, and the summaries in Mail, Messages, Safari, Notes and notifications. Remove the profile to turn them back on.
 
 ## Manual (GUI only — not scriptable)
 
@@ -185,14 +54,6 @@ These settings have no `defaults write` or `pmset` equivalent — Apple only exp
       </tr>
     </thead>
     <tbody>
-      <tr>
-        <td>`Disable True Tone`</td>
-        <td>
-          Stops the display from shifting colour temperature based on ambient light — keeps colours
-          consistent for design and development work
-        </td>
-        <td>System Settings → Displays → uncheck **True Tone**</td>
-      </tr>
       <tr>
         <td>`Keyboard backlight: auto brightness`</td>
         <td>

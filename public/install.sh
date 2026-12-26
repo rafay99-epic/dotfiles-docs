@@ -49,5 +49,5 @@ echo -e "  ${GREEN}✓${RESET}  Repo ready at ~/dotfiles"
 echo ""
 
 # ── Hand off to install.sh ────────────────────────────────────────────────────
-# Our stdin is this script, not the keyboard, so give the installer the terminal.
-bash "$TARGET/install.sh" </dev/tty
+# Our stdin is this script, not the keyboard. The installer switches to the terminal.
+bash "$TARGET/install.sh"

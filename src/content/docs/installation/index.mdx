@@ -22,14 +22,15 @@ It clones the repo to `~/dotfiles` and runs `~/dotfiles/install.sh`.
 
 1. **Command Line Tools**: installed first if they are missing.
 2. **Four questions**: your code folder, git name, git email and a name for this Mac. Only asked once.
-3. **Sign-ins and password**: GitHub, EnvPilot and the App Store, then your Mac password for the apps that need it. Ctrl+C skips a sign-in, and the summary tells you how to do it later.
+3. **Sign-ins and password**: your Apple account has to be signed in already. If it isn't, the installer opens the App Store and stops. Sign in and run it again. Then GitHub, EnvPilot and your Mac password. Ctrl+C skips GitHub or EnvPilot.
 4. **Everything else, by itself**: Homebrew packages and apps, keys, dotfiles, AI agent setup, Xcode, Flutter, Android, and the macOS settings. You can walk away.
 5. **MCP sign-ins**: your saved MCP servers open their sign-in pages.
 6. **Summary**: what was installed, and the command that fixes anything that failed.
 
 <Callout type="info" title="Safe to re-run">
-  Run `./install.sh` again any time. It skips what is done, applies the macOS settings again, and
-  keeps the logins already on your Mac.
+  Stopped or failed halfway? Run `./install.sh` again. It continues with the parts that are not
+  done. After a complete install, another run checks everything, applies the macOS settings again,
+  and keeps the keys and logins already on the Mac.
 </Callout>
 
 ## Options

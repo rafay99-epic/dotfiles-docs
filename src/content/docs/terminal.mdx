@@ -36,20 +36,23 @@ Theme, font and size are in `ghostty/config`.
 | `cd lumo`            | Jump to the best match for "lumo"                   |
 | `cd code lumo`       | Jump to a path that contains both                   |
 | `cdi`                | Pick from a list                                    |
+| `..`                 | Go up one folder                                    |
 | `cd -`               | Go back                                             |
 | `zoxide remove PATH` | Forget a folder you moved or deleted                |
 | `dev NAME`           | Go to `~/Code/NAME`, with <kbd>Tab</kbd> completion |
 
 ## Type less
 
-| Key                                         | What it does                                             |
-| ------------------------------------------- | -------------------------------------------------------- |
-| <kbd>Ctrl</kbd> <kbd>R</kbd>                | Search your history with Atuin. It stays on this Mac     |
-| <kbd>Ctrl</kbd> <kbd>F</kbd>                | Accept the grey suggestion                               |
-| <kbd>Tab</kbd>                              | Pick a completion, with a preview of the file (Zsh)      |
-| <kbd>Ctrl</kbd> <kbd>↑</kbd> / <kbd>↓</kbd> | Older / newer commands that contain what you typed (Zsh) |
+| Key                          | What it does                                         |
+| ---------------------------- | ---------------------------------------------------- |
+| <kbd>Ctrl</kbd> <kbd>R</kbd> | Search your history with Atuin. It stays on this Mac |
+| <kbd>Ctrl</kbd> <kbd>F</kbd> | Accept the grey suggestion                           |
+| <kbd>Tab</kbd>               | Pick a completion, with a preview of the file (Zsh)  |
+| <kbd>↑</kbd> / <kbd>↓</kbd>  | Older / newer commands that contain what you typed   |
 
-Commands that set a variable with TOKEN, SECRET, KEY or PASSWORD in its name are not saved in the history.
+In Zsh, put a space in front of a command to keep it out of the history that <kbd>↑</kbd> uses.
+
+Commands that set a variable with TOKEN, SECRET, KEY or PASSWORD in its name are not saved in Atuin's history.
 
 ## List files
 

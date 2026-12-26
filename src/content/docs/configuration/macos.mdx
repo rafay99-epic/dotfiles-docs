@@ -11,7 +11,7 @@ import Callout from '../../../components/Callout.astro';
 
 - **Mac name**: the name you gave in the [questions](/questions).
 - **Firewall**: on.
-- **Trackpad**: tap to click, three fingers up for Mission Control, faster pointer and scrolling.
+- **Trackpad**: tap to click, three fingers up for Mission Control, four fingers down for the windows of the current app, faster pointer and scrolling.
 - **Appearance**: dark mode and dark icons.
 - **Windows**: macOS's own window tiling is off, because Spaceman and Rectangle place the windows.
 - **Dock**: hides itself with no delay, no recent apps, a fixed list of apps. The old Dock is saved to your home folder first.
@@ -23,11 +23,22 @@ import Callout from '../../../components/Callout.astro';
 - **Spotlight**: finds apps only.
 - **Clipboard**: Maccy keeps the last 999 items and opens at login.
 - **Siri and True Tone**: off.
+- **Apple Intelligence**: off, once you approve a profile. See below.
 
 <Callout type="warn" title="Three-finger drag is off">
   macOS can't use three fingers for both dragging and swiping up. With three-finger drag on, Mission
   Control moves to four fingers.
 </Callout>
+
+## Turn off Apple Intelligence
+
+macOS 27 has no single switch for it, and only you can approve a profile. The installer opens one called **No Apple Intelligence**. To open it yourself:
+
+```bash
+open ~/dotfiles/macos/no-apple-intelligence.mobileconfig
+```
+
+Then go to System Settings → General → Device Management, open the profile and click **Install**. It turns off Writing Tools, Genmoji, Image Playground, ChatGPT, inline predictions, and the summaries in Mail, Messages, Safari, Notes and notifications. Remove the profile to turn them back on.
 
 ## Manual (GUI only — not scriptable)
 

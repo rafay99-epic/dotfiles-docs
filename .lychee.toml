@@ -10,6 +10,12 @@ timeout = 20
 # Allow up to this many concurrent requests.
 max_concurrency = 16
 
+# A link to a folder means its index.html, and a link to #heading needs that
+# heading on the page. The site's root folder is passed as --root-dir in the
+# workflow, because Lychee only takes an absolute path there.
+index_files = ["index.html"]
+include_fragments = "anchor-only"
+
 # Cache responses on disk so repeated checks don't hammer every host.
 cache = true
 max_cache_age = "1d"

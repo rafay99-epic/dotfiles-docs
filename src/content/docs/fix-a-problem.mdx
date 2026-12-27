@@ -29,7 +29,7 @@ Run the installer again. It asks for the sign-ins that are missing.
 
 ## A package or app did not install
 
-The summary names it. The full Homebrew output is in a log file:
+The installer already tried it twice. The summary names it. The full Homebrew output is in a log file:
 
 <CodeBlock title="Read the log" code="open ~/Library/Logs/dotfiles-brew.log" />
 
@@ -37,15 +37,15 @@ If the summary says an app you installed by hand has another version, let Homebr
 
 <CodeBlock title="Replace the app" code="brew install --cask --force <name>" />
 
-## A conflict while linking a file
+## It says there is no internet or not enough disk space
 
-That path is already a link to somewhere else, so the installer left it alone. Check where it points, delete the link, and run the installer again.
+The installer checks both before it changes anything. Connect, or free up the amount it names, then run it again.
 
-<CodeBlock
-  title="Example"
-  code={`readlink ~/.zshrc
-rm ~/.zshrc`}
-/>
+## Your old config file is gone
+
+The installer renamed it. The old file or link is next to the new one, with `.bak` and the date in its name.
+
+<CodeBlock title="Find the old one" code="ls -la ~/.zshrc.bak.*" />
 
 ## Nothing shows while typing the password
 

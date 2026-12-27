@@ -8,15 +8,15 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 ## Everyday commands
 
-| Command              | What it does                                                                     |
-| -------------------- | -------------------------------------------------------------------------------- |
-| `update`             | [Updates everything](/update)                                                    |
-| `killport 3000`      | Stops whatever uses that port                                                    |
-| `clean-node-modules` | Finds `node_modules` under the current folder and deletes them after you confirm |
-| `bigfiles`           | Lists the longest source files in a project                                      |
-| `mirror`             | Waits for an Android phone on USB, then mirrors it (Zsh)                         |
-| `fix-space-hotkeys`  | Sets <Keys k="⌘ 1" /> to <Keys k="⌘ 7" /> to switch desktops                     |
-| `devlease`           | Gives each AI agent its own iPhone simulator or Android emulator                 |
+| Command              | What it does                                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `update`             | [Updates everything](/update)                                                                                          |
+| `killport 3000`      | Stops whatever uses that port                                                                                          |
+| `clean-node-modules` | Finds `node_modules` under the current folder and deletes them after you confirm. Skips hidden folders and `~/Library` |
+| `bigfiles`           | Lists the longest source files in a project                                                                            |
+| `mirror`             | Waits for an Android phone on USB, then mirrors it (Zsh)                                                               |
+| `fix-space-hotkeys`  | Sets <Keys k="⌘ 1" /> to <Keys k="⌘ 7" /> to switch desktops                                                           |
+| `devlease`           | Gives each AI agent its own iPhone simulator or Android emulator                                                       |
 
 Shortcuts such as `gs` and `ll` are on [Terminal](/terminal).
 
@@ -64,19 +64,19 @@ The parts are `homebrew`, `apps`, `secrets`, `symlinks`, `shells`, `editors`, `a
 
 ## Git aliases
 
-| Alias              | What it does                                 |
-| ------------------ | -------------------------------------------- |
-| `git s`            | Short status                                 |
-| `git l` / `git lg` | The last 20 commits / a graph of all         |
-| `git last`         | The last commit and its files                |
-| `git swc NAME`     | New branch                                   |
-| `git cm "text"`    | Commit                                       |
-| `git amend`        | Add to the last commit, same message         |
-| `git undo`         | Undo the last commit, keep the changes       |
-| `git unstage`      | Take files out of the next commit            |
-| `git dfc`          | What the next commit contains                |
-| `git pushf`        | Force push, unless someone else pushed first |
-| `git pulla`        | Pull with changes you didn't commit          |
-| `git cleanup`      | Delete branches already merged into `main`   |
-| `git who`          | Commits per person                           |
-| `git aliases`      | List all of them                             |
+| Alias              | What it does                                                       |
+| ------------------ | ------------------------------------------------------------------ |
+| `git s`            | Short status                                                       |
+| `git l` / `git lg` | The last 20 commits / a graph of all                               |
+| `git last`         | The last commit and its files                                      |
+| `git swc NAME`     | New branch                                                         |
+| `git cm "text"`    | Commit                                                             |
+| `git amend`        | Add to the last commit, same message                               |
+| `git undo`         | Undo the last commit, keep the changes                             |
+| `git unstage`      | Take files out of the next commit                                  |
+| `git dfc`          | What the next commit contains                                      |
+| `git pushf`        | Force push, unless someone else pushed first                       |
+| `git pulla`        | Pull with changes you didn't commit                                |
+| `git cleanup`      | Delete branches already merged into `main`, except the current one |
+| `git who`          | Commits per person                                                 |
+| `git aliases`      | List all of them                                                   |

@@ -32,15 +32,15 @@ Theme, font and size are in `ghostty/config`.
 
 `cd` remembers the folders you visit, so part of a name is enough.
 
-| Command              | What it does                                          |
-| -------------------- | ----------------------------------------------------- |
-| `cd lumo`            | Jump to the best match for "lumo"                     |
-| `cd code lumo`       | Jump to a path that contains both                     |
-| `cdi`                | Pick from a list                                      |
-| `..`                 | Go up one folder                                      |
-| `cd -`               | Go back                                               |
-| `zoxide remove PATH` | Forget a folder you moved or deleted                  |
-| `dev NAME`           | Go to `~/Code/NAME`, with <Keys k="Tab" /> completion |
+| Command              | What it does                                                       |
+| -------------------- | ------------------------------------------------------------------ |
+| `cd lumo`            | Jump to the best match for "lumo"                                  |
+| `cd code lumo`       | Jump to a path that contains both                                  |
+| `cdi`                | Pick from a list                                                   |
+| `..`                 | Go up one folder                                                   |
+| `cd -`               | Go back                                                            |
+| `zoxide remove PATH` | Forget a folder you moved or deleted                               |
+| `dev NAME`           | Go to `NAME` in your code folder, with <Keys k="Tab" /> completion |
 
 ## Type less
 
@@ -77,7 +77,7 @@ Commands that set a variable with TOKEN, SECRET, KEY or PASSWORD in its name are
 | ----------- | --------------------------------------- |
 | `g`, `gs`   | `git`, `git status`                     |
 | `gc`        | `git clone`                             |
-| `ga`        | `git add *`                             |
+| `ga`        | `git add .`                             |
 | `gm "text"` | Commit with that message, then push     |
 | `branch`    | `git branch -r`                         |
 | `cc`        | Claude Code without permission prompts  |

@@ -8,17 +8,26 @@ import CodeBlock from '../../components/CodeBlock.astro';
 
 Every config is a plain text file in `~/dotfiles`, and your Mac uses those files directly. An edit works as soon as the app reloads.
 
-| To change                   | Edit                                  |
-| --------------------------- | ------------------------------------- |
-| Apps and packages           | `Brewfile`                            |
-| Zsh                         | `zsh/.zshrc`                          |
-| Fish                        | `fish/config.fish`, `fish/functions/` |
-| The prompt                  | `starship/starship.toml`              |
-| Terminal look and shortcuts | `ghostty/config`                      |
-| Which app opens where       | `spaceman/config.toml`                |
-| Monitor shortcuts           | `hammerspoon/init.lua`                |
-| Neovim theme                | `nvim/chadrc.lua`                     |
-| Dock apps, macOS settings   | `install.d/80-macos.sh`               |
+| To change                   | Edit                                              |
+| --------------------------- | ------------------------------------------------- |
+| Apps and packages           | `Brewfile`                                        |
+| Zsh                         | `zsh/.zshrc`                                      |
+| Fish                        | `fish/config.fish`, `fish/functions/`             |
+| The prompt                  | `starship/starship.toml`                          |
+| Terminal look and shortcuts | `ghostty/config`                                  |
+| Which app opens where       | `spaceman/config.toml`                            |
+| Monitor shortcuts           | `hammerspoon/init.lua`                            |
+| VS Code and Cursor          | `vscode/settings.json`, `vscode/keybindings.json` |
+| Neovim theme                | `nvim/chadrc.lua`                                 |
+| Dock apps, macOS settings   | `install.d/80-macos.sh`                           |
+
+## Change VS Code and Cursor
+
+Both editors use the same files. `vscode/keybindings.json` works right away. `vscode/settings.json` is copied into each editor's own settings, so apply a change with:
+
+<CodeBlock title="Apply the settings" code="~/dotfiles/install.sh --only=editors" />
+
+Where both set the same thing, the value in the repo wins. Your other settings stay.
 
 ## Add or remove an app
 
